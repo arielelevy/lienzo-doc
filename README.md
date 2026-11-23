@@ -6,7 +6,7 @@
 
 <p align="center">
   <a href="LICENSE"><img alt="Licencia propietaria" src="https://img.shields.io/badge/Licencia-Propietaria-64748b"></a>
-  <img alt="Versi&#243;n 0.36.0" src="https://img.shields.io/badge/Versi%C3%B3n-0.36.0-10a37f">
+  <img alt="Versi&#243;n 0.36.1" src="https://img.shields.io/badge/Versi%C3%B3n-0.36.1-10a37f">
   <img alt="Claude Code" src="https://img.shields.io/badge/Claude_Code-d97757">
   <img alt="Codex" src="https://img.shields.io/badge/Codex-10a37f">
   <img alt="coda" src="https://img.shields.io/badge/coda-5b9cff">
@@ -24,7 +24,7 @@ Las sesiones pueden correr en una PC o repartirse entre hasta 4 PCs emparejadas 
 El método conecta construcción, revisión y aprendizaje: cada ronda deja decisiones y evidencia
 que sirven para la siguiente.
 
-**Versión 0.36.0.** Factory fluido, ágil y robusto: verificación sobre el commit entregado, olas independientes que avanzan sin esperar a las demás, un reinicio que no corta trabajo a medias y más control desde el celular.
+**Versión 0.36.1.** Las entregas que esperan verificación se distinguen en el objetivo. Factory conserva las entregas de los frentes que terminan, libera las reservas de sesiones que no llegan a abrir y mantiene el turno de los objetivos manuales mientras una ola está en curso.
 
 ## Una fábrica de software
 
