@@ -6,7 +6,7 @@
 
 <p align="center">
   <a href="LICENSE"><img alt="Licencia propietaria" src="https://img.shields.io/badge/Licencia-Propietaria-64748b"></a>
-  <img alt="Versi&#243;n 0.35.0" src="https://img.shields.io/badge/Versi%C3%B3n-0.35.0-10a37f">
+  <img alt="Versi&#243;n 0.36.0" src="https://img.shields.io/badge/Versi%C3%B3n-0.36.0-10a37f">
   <img alt="Claude Code" src="https://img.shields.io/badge/Claude_Code-d97757">
   <img alt="Codex" src="https://img.shields.io/badge/Codex-10a37f">
   <img alt="coda" src="https://img.shields.io/badge/coda-5b9cff">
@@ -24,7 +24,7 @@ Las sesiones pueden correr en una PC o repartirse entre hasta 4 PCs emparejadas 
 El método conecta construcción, revisión y aprendizaje: cada ronda deja decisiones y evidencia
 que sirven para la siguiente.
 
-**Versión 0.35.0.** Factory desde el celular: cada objetivo con sus acciones en la app, avisos de disco y memoria con limpieza, y entregas hechas por fuera que Factory verifica sin lanzar otro frente.
+**Versión 0.36.0.** Factory fluido, ágil y robusto: verificación sobre el commit entregado, olas independientes que avanzan sin esperar a las demás, un reinicio que no corta trabajo a medias y más control desde el celular.
 
 ## Una fábrica de software
 
@@ -95,6 +95,12 @@ es lo que querés lograr y se entrega en olas cortas, cada una con uno o varios 
   Un objetivo que prohíbe el push no lo ofrece.
 - **Entregas hechas por fuera.** Si los commits ya existen, se declaran como entrega adelantada: Factory los verifica
   y acepta la ola sin lanzar otro frente.
+- **Entrega sellada.** La verificación corre sobre el commit entregado, en una copia limpia del repo. Si la máquina
+  no tiene disco o memoria, espera sin gastar intentos; si una prueba no puede correr ahí, lo dice en vez de rechazar.
+- **Olas independientes.** Una ola sin dependencias pendientes arranca, se reintenta y se relanza sin esperar su
+  turno. El plan nace con el objetivo, y cupo, mezcla de agentes y modo auto se fijan desde el alta.
+- **Reinicio con guarda.** El servidor se reinicia cuando no hay trabajo a medias que cortar; mientras tanto el
+  reinicio queda en cola.
 - **Con el goal nativo de cada agente.** La coordinadora lleva como goal de su propio harness el objetivo y la ola
   vigentes, y Factory lo realinea al cambiar de ola. Sólo toca un goal que puso Factory y lo comprueba releyendo el
   agente: un goal que fijaste vos se conserva. Antes de fijarlo, frena si la cuenta está sin cuota, y al reanudar
@@ -232,9 +238,13 @@ y decidís sin ir a la PC. Se actualiza sola desde la PC emparejada.
   con vista previa y confirmación. Las tarjetas muestran la Bandeja, los frentes trabajando y las CLI vivas, las
   cuotas de Claude y Codex (alternan entre la ventana de 5 h y la semanal, cada una con su hora de renovación), la
   RAM y la CPU. Cada objetivo despliega sus olas al tocarlo y abajo muestra el estado del release y sus acciones.
-- **Acciones de Factory por objetivo.** Responder decisiones, prender o apagar el release, aprobar el push de un
-  commit verificado (sólo si el objetivo lo permite) y cerrar un objetivo listo para revisar. Cada acción va firmada
-  por el teléfono emparejado y queda registrada.
+- **Acciones de Factory por objetivo.** Play, Pausa y Stop, responder decisiones, prender o apagar el release,
+  aprobar el push de un commit verificado (sólo si el objetivo lo permite) y cerrar un objetivo listo para revisar.
+  Cada acción va firmada por el teléfono emparejado y queda registrada. Los objetivos con Play van a «En curso».
+- **Decisiones a la vista.** Toda decisión pendiente aparece en la Bandeja con sus botones, y la entrega que la
+  espera la enlaza. Con el modo auto, lo rutinario se responde solo.
+- **Reiniciar ya.** Reinicia el servidor aunque haya trabajo en curso, sólo con la firma del teléfono y un motivo;
+  queda registrado qué se cortó.
 - **«Ahora».** Una franja fija abajo resume en dos líneas qué objetivos y frentes están en marcha.
 - **Bandeja y chat.** La Bandeja permite elegir quién responde las decisiones. En el chat con la supervisora podés
   dictar, responder con cita y adjuntar fotos o videos. Mantené apretado un objetivo para iniciar una consulta con
