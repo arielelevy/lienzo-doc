@@ -6,7 +6,7 @@
 
 <p align="center">
   <a href="LICENSE"><img alt="Licencia propietaria" src="https://img.shields.io/badge/Licencia-Propietaria-64748b"></a>
-  <img alt="Versi&#243;n 0.36.1" src="https://img.shields.io/badge/Versi%C3%B3n-0.36.1-10a37f">
+  <img alt="Versi&#243;n 0.37.0" src="https://img.shields.io/badge/Versi%C3%B3n-0.37.0-10a37f">
   <img alt="Claude Code" src="https://img.shields.io/badge/Claude_Code-d97757">
   <img alt="Codex" src="https://img.shields.io/badge/Codex-10a37f">
   <img alt="coda" src="https://img.shields.io/badge/coda-5b9cff">
@@ -24,7 +24,7 @@ Las sesiones pueden correr en una PC o repartirse entre hasta 4 PCs emparejadas 
 El método conecta construcción, revisión y aprendizaje: cada ronda deja decisiones y evidencia
 que sirven para la siguiente.
 
-**Versión 0.36.1.** Las entregas que esperan verificación se distinguen en el objetivo. Factory conserva las entregas de los frentes que terminan, libera las reservas de sesiones que no llegan a abrir y mantiene el turno de los objetivos manuales mientras una ola está en curso.
+**Versión 0.37.0.** Factory suma dos modos de trabajo: objetivos en mantenimiento para apps propias y un tablero Kanban para el soporte. Lo que sale hacia afuera espera tu OK y, antes de lanzar una sesión, se comprueba que se pueda.
 
 ## Una fábrica de software
 
@@ -86,6 +86,13 @@ es lo que querés lograr y se entrega en olas cortas, cada una con uno o varios 
   dentro de límites escritos, y lo que de verdad es tuyo llega a la bandeja.
 - **Decidís vos.** Aceptar cada ola y cerrar el objetivo son decisiones explícitas; las preguntas llegan a una sola
   bandeja.
+- **Mantenimiento.** Una app propia no necesita cerrar un objetivo: siempre hay una ola abierta y cada comentario del
+  celular, también por audio, entra como pedido. La ola se cierra, se prueba y se instala cuando vos lo confirmás.
+- **Kanban.** Los pedidos de soporte viajan por columnas, de «Entrada» a «Hecho», en la web y en el celular. De un
+  cliente se guarda sólo el título y un puntero al análisis.
+- **Con tu OK y sin sorpresas.** Un borrador espera tu decisión antes de darse por hecho. Antes de lanzar se
+  comprueban cuenta, memoria, disco, cuota, PC y herramientas; si algo falla, la tarjeta dice qué hacer. Se puede
+  elegir la cuenta, incluida una de sólo lectura y preparación, y ante un límite de uso queda un traspaso.
 - **Con herramientas MCP.** Lienzo trae su propio servidor MCP local: Claude Code, Kiro y Codex consultan objetivos,
   olas y tarjetas, lanzan y cierran frentes, piden QA y leen informes con herramientas, sin aprender la API. Aceptar,
   rechazar o responder una decisión sólo se ejecuta con tu confirmación explícita, y el servidor nunca sale de tu PC.
