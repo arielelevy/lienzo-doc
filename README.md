@@ -84,6 +84,11 @@ es lo que querés lograr y se entrega en olas cortas, cada una con uno o varios 
   Factory) y desde cuándo; una ola de un objetivo cerrado se ve cerrada con él.
 - **Modo auto.** Con «Auto», una sesión supervisora gestionada por el servidor responde por vos lo rutinario de Factory
   dentro de límites escritos, y lo que de verdad es tuyo llega a la bandeja.
+- **Nadie queda quieto con pendientes.** Si la supervisora o una coordinadora lleva más de 10 minutos quieta con algo
+  pendiente, Lienzo la despierta. Si se le cortó la conexión con Lienzo, la reconecta sola, y si un aviso quedó
+  escrito sin enviar en su consola, lo envía. Nunca contesta un permiso por nadie. Con el modo autónomo, Factory
+  ejecuta sola, una vez, la salida recomendada de un bloqueo de rutina; si el bloqueo vuelve, le llega a la
+  supervisora con su diagnóstico.
 - **Decidís vos.** Aceptar cada ola y cerrar el objetivo son decisiones explícitas; las preguntas llegan a una sola
   bandeja.
 - **Mantenimiento.** Una app propia no necesita cerrar un objetivo: siempre hay una ola abierta y cada comentario del
