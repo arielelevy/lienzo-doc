@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 740" width="720" height="740" role="img" aria-labelledby="t d" font-family="'Segoe UI', system-ui, -apple-system, Roboto, Arial, sans-serif">
+  <title id="t">Lienzo: vos pedís, varias terminales trabajan a la vez y queda el commit</title>
+  <desc id="d">Un tablero con tarjetas unidas por flechas. Vos pedís algo desde la PC o el celular. Una coordinadora lo reparte entre terminales de Claude Code, Codex y Kiro, en dos PCs. Los informes vuelven, se verifican y queda el commit. La coordinadora te pregunta sólo lo que te toca decidir.</desc>
+  <rect width="720" height="740" rx="18" fill="#0f1115"/>
+
+  <!-- flechas: azul encargos, verde informes, ámbar preguntas -->
+  <g fill="none" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M268 62 H430" stroke="#5b9cff"/>
+    <path d="M444 116 H282" stroke="#f0b429"/>
+    <path d="M566 144 V186 Q566 198 554 198 H148 Q136 198 136 210 V262 M354 198 V262 M554 198 Q590 198 590 222 V262" stroke="#5b9cff"/>
+    <path d="M136 408 V444 Q136 456 148 456 H214 Q226 456 226 468 V514 M354 408 V444 Q354 456 342 456 H226 M590 408 V444 Q590 456 578 456 H354" stroke="#3fb950"/>
+    <path d="M390 576 H444" stroke="#3fb950"/>
+  </g>
+  <g fill="#5b9cff"><path d="M444 62 l-16 -10 v20z"/></g>
+  <path d="M268 116 l16 -10 v20z" fill="#f0b429"/>
+  <g fill="#3fb950"><path d="M226 530 l-10 -16 h20z"/><path d="M460 576 l-16 -10 v20z"/></g>
+  <g font-size="23" text-anchor="middle">
+    <text x="356" y="48" fill="#5b9cff">pedís</text>
+    <text x="356" y="148" fill="#f0b429">te pregunta</text>
+    <text x="252" y="186" fill="#5b9cff">encargos</text>
+    <text x="472" y="490" fill="#3fb950">informes</text>
+  </g>
+
+  <!-- vos y la coordinadora -->
+  <g fill="#1d212b" stroke="#2a2f3b" stroke-width="2">
+    <rect x="28" y="34" width="240" height="110" rx="12"/>
+    <rect x="444" y="34" width="248" height="110" rx="12"/>
+  </g>
+  <g fill="#e6e8ee" font-size="32" font-weight="600">
+    <text x="50" y="82">Vos</text>
+    <text x="464" y="82">Coordinadora</text>
+  </g>
+  <g fill="#8b93a7" font-size="23">
+    <text x="50" y="118">PC o celular</text>
+    <text x="464" y="118">reparte el trabajo</text>
+  </g>
+
+  <!-- dos PCs -->
+  <g fill="#171a21" stroke="#2a2f3b" stroke-width="2">
+    <rect x="28" y="232" width="436" height="192" rx="14"/>
+    <rect x="482" y="232" width="210" height="192" rx="14"/>
+  </g>
+  <g fill="#8b93a7" font-size="20">
+    <text x="44" y="258">PC 1</text>
+    <text x="498" y="258">PC 2</text>
+  </g>
+  <g fill="#1d212b" stroke-width="2">
+    <rect x="40" y="276" width="200" height="132" rx="10" stroke="#d97757"/>
+    <rect x="252" y="276" width="200" height="132" rx="10" stroke="#10a37f"/>
+    <rect x="494" y="276" width="186" height="132" rx="10" stroke="#9b7fe8"/>
+  </g>
+  <g font-size="26" font-weight="600">
+    <text x="56" y="314" fill="#d97757">Claude Code</text>
+    <text x="268" y="314" fill="#10a37f">Codex</text>
+    <text x="510" y="314" fill="#9b7fe8">Kiro</text>
+  </g>
+  <g fill="#0c0e12"><rect x="52" y="328" width="176" height="42" rx="6"/><rect x="264" y="328" width="176" height="42" rx="6"/><rect x="506" y="328" width="162" height="42" rx="6"/></g>
+  <g stroke="#8b93a7" stroke-width="5" stroke-linecap="round" opacity=".55">
+    <path d="M64 342 h104 M64 356 h72 M276 342 h76 M276 356 h128 M518 342 h120 M518 356 h56"/>
+  </g>
+  <g fill="#3fb950"><circle cx="62" cy="389" r="7"/><circle cx="274" cy="389" r="7"/><circle cx="516" cy="389" r="7"/></g>
+  <g fill="#e6e8ee" font-size="21">
+    <text x="76" y="396">trabajando</text>
+    <text x="288" y="396">trabajando</text>
+    <text x="530" y="396">trabajando</text>
+  </g>
+
+  <path d="M136 276 l-10 -16 h20z M354 276 l-10 -16 h20z M590 276 l-10 -16 h20z" fill="#5b9cff"/>
+
+  <!-- verificación y commit -->
+  <g fill="#1d212b" stroke="#2a2f3b" stroke-width="2">
+    <rect x="62" y="530" width="328" height="96" rx="12"/>
+    <rect x="460" y="530" width="232" height="96" rx="12" stroke="#3fb950"/>
+  </g>
+  <g fill="#e6e8ee" font-size="30" font-weight="600">
+    <text x="84" y="572">Se verifica</text>
+    <text x="482" y="572">Commit</text>
+  </g>
+  <g fill="#8b93a7" font-size="22">
+    <text x="84" y="606">pruebas y revisión</text>
+    <text x="482" y="606">queda en git</text>
+  </g>
+
+  <path d="M28 660 H692" stroke="#2a2f3b" stroke-width="2"/>
+  <g font-size="23" text-anchor="middle">
+    <text x="360" y="696" fill="#e6e8ee">Contestás sólo lo que te toca</text>
+    <text x="360" y="725" fill="#8b93a7">también Pi, coda y Antigravity · hasta 4 PCs más</text>
+  </g>
+</svg>

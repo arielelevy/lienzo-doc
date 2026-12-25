@@ -6,7 +6,7 @@
 
 <p align="center">
   <a href="LICENSE"><img alt="Licencia propietaria" src="https://img.shields.io/badge/Licencia-Propietaria-64748b"></a>
-  <img alt="Versi&#243;n 0.37.0" src="https://img.shields.io/badge/Versi%C3%B3n-0.37.0-10a37f">
+  <img alt="Versi&#243;n 0.53.0" src="https://img.shields.io/badge/Versi%C3%B3n-0.53.0-10a37f">
   <img alt="Claude Code" src="https://img.shields.io/badge/Claude_Code-d97757">
   <img alt="Codex" src="https://img.shields.io/badge/Codex-10a37f">
   <img alt="coda" src="https://img.shields.io/badge/coda-5b9cff">
@@ -20,24 +20,33 @@ Convertí un objetivo en trabajo coordinado entre Claude Code, Codex, coda y otr
 Una coordinadora reparte los encargos, recibe los informes y verifica lo producido.
 Vos seguís el trabajo desde un tablero e intervenís cuando hace falta.
 
-Las sesiones pueden correr en una PC o repartirse entre hasta 4 PCs emparejadas de la misma LAN.
+Las sesiones pueden correr en una PC o repartirse entre esta PC y hasta 4 emparejadas de la misma LAN.
 El método conecta construcción, revisión y aprendizaje: cada ronda deja decisiones y evidencia
 que sirven para la siguiente.
 
-**Versión 0.37.0.** Factory suma dos modos de trabajo: objetivos en mantenimiento para apps propias y un tablero Kanban para el soporte. Lo que sale hacia afuera espera tu OK y, antes de lanzar una sesión, se comprueba que se pueda.
-
-## Una fábrica de software
-
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/fabrica-dark.svg">
-  <img alt="Línea de montaje: torre coordinadora con cajones de rondas, pórtico meta-harness y tres útiles distintos sobre una cinta con encargos ámbar e informes verdes" src="assets/fabrica-light.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/portada-dark.svg">
+  <img width="640" alt="Tablero con tarjetas unidas por flechas: vos pedís desde la PC o el celular, una coordinadora reparte los encargos entre Claude Code, Codex y Kiro en dos PCs, los informes vuelven, se verifican y queda el commit; la coordinadora te pregunta sólo lo que te toca" src="assets/portada-light.svg">
 </picture>
 
-La cinta representa el trabajo que circula. La torre es la coordinadora y sus cajones conservan
-las rondas. Los útiles distintos representan frentes con un resultado y archivos a cargo;
-las fichas ámbar son encargos y las verdes, informes que vuelven. El pórtico es el meta-harness
-que lanza, observa y conecta los agentes. Los tres útiles son ilustrativos: no representan
-pasos obligatorios ni un máximo de sesiones.
+## Qué resuelve
+
+- **Varias terminales, un solo lugar.** Cada sesión es una tarjeta. Las que piden un permiso o hacen
+  una pregunta pasan a «Te necesita» y se contestan desde ahí.
+- **Sin copiar resultados a mano.** Conectás dos sesiones y el informe vuelve solo cuando una termina.
+- **«Listo» no alcanza.** Factory verifica cada entrega sobre un commit y commitea al aceptarla.
+- **Lejos de la PC.** El tablero y Factory también se usan desde el [celular](#app-android), por Tailscale.
+
+## Cómo se ve
+
+![Tablero con sesiones inventadas, dos PCs, conexiones, una pregunta y un permiso pendiente](assets/tablero.png)
+
+Captura con datos inventados.
+
+**Versión 0.53.0.** Incluye un servidor MCP local para Claude Code, Kiro y Codex, y la planificación de
+objetivos con Claude o Codex.
+
+## Una fábrica de software
 
 Desde una tarjeta podés leer la conversación, mandar mensajes, adjuntar capturas y responder
 permisos. También podés lanzar sesiones, conectar sus informes, copiar archivos y manejar el
@@ -75,8 +84,13 @@ es lo que querés lograr y se entrega en olas cortas, cada una con uno o varios 
   que cambió y las lecturas no esperan a quien escribe, así que «Estado del trabajo» contesta en menos de un segundo
   con el servidor ocupado.
 - **Cierre sin esperas.** La ola se commitea apenas sus entregas quedan verificadas, por huellas y sin repetir
-  pruebas; push y publicación salen al aceptarla. La ola siguiente arranca recién con ese commit hecho, y lo rutinario
-  (acusar informes ya commiteados, cerrar frentes libres) se resuelve solo.
+  pruebas; push y publicación salen al aceptarla. Lo rutinario (acusar informes ya commiteados, cerrar frentes libres)
+  se resuelve solo.
+- **Preparación optimista.** La ola siguiente se prepara y se despacha mientras la anterior verifica o espera su
+  aceptación. Si la anterior se rechaza, lo que se apoyó en ella vuelve a corrección y su commit se revierte. Un frente
+  que espera algo ajeno lo dice en su cierre y sigue solo cuando llega lo que esperaba, sin reintentos ni avisos.
+- **Push con permiso del repo.** Si las instrucciones del repo reservan el push a una persona, ni el cierre de ola ni
+  el release empujan, y el registro dice por qué.
 - **Encargos y arranques livianos.** El encargo de cada frente va corto y orientado al resultado, el arranque de sesión
   pesa un tercio menos y el skill de Lienzo se recortó cerca de un tercio. Cada rol corre con su modelo: frentes en un
   modelo rápido y QA en uno más capaz.
@@ -231,25 +245,23 @@ Aprendizaje y el contrato de memoria.
 
 [Arquitectura, diseño y recorridos de los pedidos](https://arquitectura-lienzo.ariel-e-levy.chatgpt.site/)
 
-![Tablero con sesiones inventadas, dos PCs, conexiones, una pregunta y un permiso pendiente](assets/tablero.png)
-
 
 ## Documentación pública
 
 ### App Android
 
-La app Android, en desarrollo, se empareja por QR y lleva la fábrica al bolsillo: seguís los objetivos de Factory
-y decidís sin ir a la PC. Se actualiza sola desde la PC emparejada.
+La app Android, en desarrollo, se empareja por QR y se conecta por Tailscale. Abre en la Bandeja y tiene
+además Supervisora, Factory, Tablero y Kanban. Se actualiza desde la PC emparejada, con la confirmación de Android.
+
+El tablero web también se abre desde el celular (captura con datos inventados):
 
 <p align="center">
-  <img src="assets/app-principal.png" width="300" alt="Situación en la app: aviso de poco disco, Bandeja vacía, dos frentes trabajando y cinco CLI vivas, cuotas de Claude y Codex con su hora de renovación, RAM y CPU, un objetivo inventado de riego de una huerta con su pie de release y acciones, y la franja «Ahora» abajo">
-  <img src="assets/app-acciones.png" width="300" alt="Hoja de acciones de un objetivo inventado: release con interruptor en Publicación y cerrar objetivo con confirmación en Objetivo">
+  <img src="assets/celular.png" width="300" alt="El tablero web a ancho de teléfono: tira de PCs, pestañas Trabajo, Te necesita y Muerta, y las tarjetas en una columna">
 </p>
 
-- **Situación.** Arriba aparece un aviso sólo si falta disco o memoria; al tocarlo se abre la limpieza de temporales,
-  con vista previa y confirmación. Las tarjetas muestran la Bandeja, los frentes trabajando y las CLI vivas, las
-  cuotas de Claude y Codex (alternan entre la ventana de 5 h y la semanal, cada una con su hora de renovación), la
-  RAM y la CPU. Cada objetivo despliega sus olas al tocarlo y abajo muestra el estado del release y sus acciones.
+- **Factory.** Muestra los objetivos activos con su ola y su porcentaje, los frentes trabajando, lo que espera en la
+  Bandeja, la RAM libre, el disco libre, las cuotas y el último informe de la supervisora. Cada objetivo despliega sus
+  olas al tocarlo y abajo muestra el estado del release y sus acciones.
 - **Acciones de Factory por objetivo.** Play, Pausa y Stop, responder decisiones, prender o apagar el release,
   aprobar el push de un commit verificado (sólo si el objetivo lo permite) y cerrar un objetivo listo para revisar.
   Cada acción va firmada por el teléfono emparejado y queda registrada. Los objetivos con Play van a «En curso».
@@ -257,12 +269,9 @@ y decidís sin ir a la PC. Se actualiza sola desde la PC emparejada.
   espera la enlaza. Con el modo auto, lo rutinario se responde solo.
 - **Reiniciar ya.** Reinicia el servidor aunque haya trabajo en curso, sólo con la firma del teléfono y un motivo;
   queda registrado qué se cortó.
-- **«Ahora».** Una franja fija abajo resume en dos líneas qué objetivos y frentes están en marcha.
 - **Bandeja y chat.** La Bandeja permite elegir quién responde las decisiones. En el chat con la supervisora podés
   dictar, responder con cita y adjuntar fotos o videos. Mantené apretado un objetivo para iniciar una consulta con
   su referencia. El botón de arriba refresca la hoja que estás mirando.
-
-Las capturas usan datos inventados.
 
 Este repositorio contiene documentación y recursos visuales. Descargarlo no instala Lienzo. Para consultar por acceso a la aplicación o una demostración, contactá a [Ariel Levy](https://github.com/arielelevy).
 
