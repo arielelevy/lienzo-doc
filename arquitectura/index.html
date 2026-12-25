@@ -141,7 +141,7 @@ a { color: var(--accent); }
 
 <div class="wrap">
   <header>
-    <span class="eyebrow">github.com/arielelevy/lienzo · octubre 2026</span>
+    <span class="eyebrow">github.com/arielelevy/lienzo-doc · octubre 2026</span>
     <h1>Un tablero para coordinar tus agentes de IA</h1>
     <p>Cuando trabajás con varios agentes, seguir cada terminal y pasar contexto entre sesiones lleva tiempo. Lienzo reúne las sesiones en un tablero: podés ver su estado, mandar mensajes y responder permisos, incluso entre distintas PCs. Cada agente sigue corriendo en su propia terminal. Abajo podés recorrer su arquitectura.</p>
     <div class="chips">
@@ -421,7 +421,7 @@ a { color: var(--accent); }
     <p class="nota">Imagen y entrada comparten TCP: la congestión puede sumar demora. No se publicó una medición de latencia de extremo a extremo; WebRTC/UDP no está implementado. No se afirma equivalencia de rendimiento con RDP.</p>
     <h3 style="margin-top:24px">El otro modo: vista por pestañas</h3>
     <p>Usa Chrome DevTools Protocol mediante el worker de depuración, con pestañas y navegación propias de Lienzo. Para compartir un perfil habitual se habilita chrome://inspect/#remote-debugging y se autoriza la conexión en Chrome. La ventana completa usa captura y entrada Win32, y no necesita ese modo de depuración. En una pantalla táctil, el modo ventana interpreta un toque como clic y un arrastre como scroll.</p>
-    <p class="nota">Fuentes: <a href="https://github.com/arielelevy/lienzo/blob/main/README.md#chrome-remoto">README</a>, <a href="https://github.com/arielelevy/lienzo/blob/main/lienzo/browser_stream.py">canal persistente</a>, <a href="https://github.com/arielelevy/lienzo/blob/main/lienzo/browser_window.py">captura e entrada Windows</a>. Estado revisado contra el código el 2026-10-08.</p>
+    <p class="nota">Fuentes: README, canal persistente, captura e entrada Windows. Estado revisado contra el código el 2026-10-08.</p>
   </section>
 
   <section id="memoria" aria-labelledby="memoria-titulo">
@@ -448,7 +448,7 @@ a { color: var(--accent); }
       <div class="dato"><div class="n">5 de 5</div><span>mutantes destructivos de la memoria detectados por las pruebas; el de control sobrevive, como debe</span></div>
       <div class="dato"><div class="n pend">sin medir</div><span>la réplica entre las dos PCs reales: probada con dos bases simuladas</span></div>
     </div>
-    <p class="nota">Fuentes: <a href="https://github.com/arielelevy/lienzo/blob/main/docs/propuesta-memoria-2026-10-08/v5.md">diseño v5 y sus anexos</a>, <a href="https://github.com/arielelevy/lienzo/blob/main/lienzo/captura.py">captura</a>, <a href="https://github.com/arielelevy/lienzo/blob/main/lienzo/conocimiento.py">base y grafo</a>, <a href="https://github.com/arielelevy/lienzo/blob/main/lienzo/replica.py">réplica</a>. Estado revisado contra el código el 2026-10-10.</p>
+    <p class="nota">Fuentes: diseño v5 y sus anexos, captura, base y grafo, réplica. Estado revisado contra el código el 2026-10-10.</p>
   </section>
 
   <section>
@@ -523,8 +523,8 @@ a { color: var(--accent); }
   </section>
 
   <footer>
-    <span>Lienzo · MIT</span>
-    <a href="https://github.com/arielelevy/lienzo">github.com/arielelevy/lienzo</a>
+    <span>Lienzo · © 2026 Ariel Levy. Todos los derechos reservados.</span>
+    <a href="https://github.com/arielelevy/lienzo-doc">github.com/arielelevy/lienzo-doc</a>
     <span>Python 3.14, sólo biblioteca estándar · React + Vite</span>
   </footer>
 </div>
