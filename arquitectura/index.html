@@ -1,0 +1,616 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Lienzo | Un tablero para coordinar agentes de IA</title><meta name="description" content="Cómo Lienzo reúne agentes de IA en un tablero y coordina sesiones entre PCs. Explorá el diagrama interactivo y las decisiones de arquitectura."><meta property="og:title" content="Lienzo: un tablero para coordinar agentes de IA"><meta property="og:description" content="Sesiones, mensajes y permisos entre PCs. Recorré su arquitectura en un diagrama interactivo."><meta property="og:type" content="website"><meta name="twitter:card" content="summary">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: un plano de dos PCs como pieza central, con recorridos que se encienden; debajo, las piezas en detalle a una columna de lectura */
+:root {
+  --bg: #eef1f3;
+  --paper: #f8fafb;
+  --ink: #172129;
+  --dim: #5b6872;
+  --line: #c9d1d7;
+  --accent: #0e7c74;      /* lo local: el server y sus canales */
+  --peer: #b4590f;        /* lo que cruza entre PCs */
+  --accent-soft: #d6ece9;
+  --peer-soft: #f4e3d3;
+  --f-display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --f-body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f1519; --paper: #151d22; --ink: #dde5ea; --dim: #8d9aa3; --line: #2c3840;
+    --accent: #3cc7b9; --peer: #f0a35c; --accent-soft: #143430; --peer-soft: #3a2614; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f1519; --paper: #151d22; --ink: #dde5ea; --dim: #8d9aa3; --line: #2c3840;
+  --accent: #3cc7b9; --peer: #f0a35c; --accent-soft: #143430; --peer-soft: #3a2614; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font: 15px/1.6 var(--f-body); }
+.wrap { max-width: 1120px; margin: 0 auto; padding-inline: 20px; padding-block: 36px 64px; }
+h1, h2, h3 { font-family: var(--f-display); text-wrap: balance; line-height: 1.15; margin: 0; }
+h1 { font-size: clamp(30px, 5vw, 48px); font-weight: 700; letter-spacing: -0.01em; }
+h2 { font-size: 24px; font-weight: 700; margin-bottom: 10px; }
+h3 { font-size: 16px; font-weight: 700; }
+p { margin: 0; max-width: 68ch; }
+code, .mono { font-family: var(--f-mono); font-size: 0.86em; }
+.eyebrow { font: 500 11.5px/1 var(--f-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--dim); }
+header { display: grid; gap: 12px; margin-bottom: 26px; }
+header p { color: var(--dim); font-size: 17px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+.chip { font: 500 12px/1 var(--f-mono); padding: 6px 9px; border: 1px solid var(--line); border-radius: 4px; color: var(--dim); background: var(--paper); }
+.chip b { color: var(--ink); font-weight: 500; }
+
+/* el plano */
+.plano { background: var(--paper); border: 1px solid var(--line); border-radius: 6px; padding: 16px; display: grid; gap: 14px; }
+.flujos { display: flex; flex-wrap: wrap; gap: 8px; }
+.flujos button { font: 500 13px/1 var(--f-body); padding: 9px 13px; border-radius: 4px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); cursor: pointer; }
+.flujos button:hover { border-color: var(--accent); }
+.flujos button[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.flujos button:focus-visible, .modulo:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.diagrama { min-width: 0; }
+.diagrama svg { display: block; width: 100%; height: auto; color: var(--ink); }
+svg text { font-family: var(--f-body); }
+svg .t-mono { font-family: var(--f-mono); }
+svg .caja { fill: var(--bg); stroke: var(--line); stroke-width: 1.2; }
+svg .caja.srv { fill: var(--accent-soft); stroke: var(--accent); }
+svg .caja.peer { fill: var(--peer-soft); stroke: var(--peer); }
+svg .marco { fill: none; stroke: var(--line); stroke-width: 1.2; stroke-dasharray: 5 5; }
+svg .nombre { font-size: 13px; font-weight: 600; fill: currentColor; }
+svg .sub { font-size: 11px; fill: var(--dim); }
+svg .etq { font-size: 11px; fill: var(--dim); }
+svg .pc { font: 700 15px var(--f-display); fill: currentColor; }
+.edge { transition: opacity .2s; }
+.edge path, .edge line { fill: none; stroke: var(--dim); stroke-width: 1.4; }
+.edge.cruza path, .edge.cruza line { stroke: var(--peer); }
+.edge.udp path, .edge.udp line { stroke-dasharray: 4 4; }
+.edge text { font-size: 11px; fill: var(--dim); }
+.filtrando .edge { opacity: 0.16; }
+.filtrando .edge.on { opacity: 1; }
+.filtrando .edge.on path, .filtrando .edge.on line { stroke: var(--accent); stroke-width: 2.4; }
+.filtrando .edge.on.cruza path, .filtrando .edge.on.cruza line { stroke: var(--peer); }
+.filtrando .edge.on text { fill: var(--ink); font-weight: 600; }
+@media (prefers-reduced-motion: no-preference) {
+  .filtrando .edge.on path, .filtrando .edge.on line { stroke-dasharray: 7 5; animation: fluye 1.1s linear infinite; }
+}
+@keyframes fluye { to { stroke-dashoffset: -24; } }
+.pasos { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; align-items: start; border-top: 1px solid var(--line); padding-top: 14px; }
+.pasos h3 { margin-bottom: 6px; }
+.pasos ol { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
+.pasos li { max-width: 62ch; }
+.pasos .por-que { color: var(--dim); }
+
+section { margin-top: 48px; display: grid; gap: 14px; }
+.dos { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 22px; align-items: start; }
+.nota { border-left: 3px solid var(--peer); padding: 6px 0 6px 12px; color: var(--ink); }
+.nota.local { border-color: var(--accent); }
+figure { margin: 0; background: var(--paper); border: 1px solid var(--line); border-radius: 6px; padding: 14px; min-width: 0; }
+figure svg { display: block; width: 100%; height: auto; color: var(--ink); }
+figcaption { font-size: 13px; color: var(--dim); margin-top: 8px; max-width: 70ch; }
+
+.canales { display: grid; gap: 0; border-top: 1px solid var(--line); }
+.canal { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 16px; padding: 11px 0; border-bottom: 1px solid var(--line); }
+.canal b { font-family: var(--f-display); font-weight: 700; }
+
+.cadena { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; counter-reset: paso; }
+.cadena li { counter-increment: paso; display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--line); }
+.cadena li::before { content: counter(paso); font: 500 12px/1.9 var(--f-mono); color: var(--peer); }
+.cadena .quien { font: 500 11px/1 var(--f-mono); color: var(--dim); text-transform: uppercase; letter-spacing: .06em; display: block; margin-bottom: 3px; }
+
+.medido { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.dato { background: var(--paper); border: 1px solid var(--line); border-radius: 6px; padding: 12px; display: grid; gap: 4px; align-content: start; }
+.dato .n { font: 700 26px/1.1 var(--f-display); font-variant-numeric: tabular-nums; }
+.dato .n.pend { color: var(--dim); }
+.dato span { font-size: 13px; color: var(--dim); }
+
+.modulos { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; }
+.capa { display: grid; gap: 6px; align-content: start; }
+.capa h3 { font-size: 13px; text-transform: uppercase; letter-spacing: .07em; color: var(--dim); font-family: var(--f-mono); font-weight: 500; }
+.modulo { background: var(--paper); border: 1px solid var(--line); border-radius: 4px; padding: 8px 10px; display: grid; gap: 2px; }
+.modulo code { font-weight: 500; color: var(--accent); font-size: 13px; }
+.modulo.cruza code { color: var(--peer); }
+.modulo span { font-size: 13px; color: var(--dim); }
+
+.disco { font: 13px/1.7 var(--f-mono); background: var(--paper); border: 1px solid var(--line); border-radius: 6px; padding: 14px; overflow-x: auto; white-space: pre; margin: 0; }
+.disco .c { color: var(--dim); }
+footer { margin-top: 48px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--dim); font-size: 13px; display: flex; flex-wrap: wrap; gap: 6px 18px; }
+a { color: var(--accent); }
+
+@media (max-width: 820px) {
+  .pasos, .dos { grid-template-columns: minmax(0, 1fr); }
+  .medido { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .modulos { grid-template-columns: minmax(0, 1fr); }
+  .canal { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+}
+.api { display: grid; gap: 22px; }
+.grupo { display: grid; align-content: start; }
+.grupo h3 { font-size: 15px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+.ruta { display: grid; grid-template-columns: 52px minmax(0, 290px) minmax(0, 1fr); align-items: baseline; gap: 4px 14px; padding: 9px 0; border-bottom: 1px solid var(--line); }
+.verbo { font: 600 11px/1 var(--f-mono); letter-spacing: .05em; color: var(--accent); }
+.ruta > code { font-size: 13.5px; font-weight: 500; overflow-wrap: anywhere; }
+.ruta > span:last-child { font-size: 14px; color: var(--ink); }
+.ruta > span:last-child code { color: var(--dim); }
+@media (max-width: 640px) {
+  .ruta { grid-template-columns: 52px minmax(0, 1fr); }
+  .ruta > span:last-child { grid-column: 2; color: var(--dim); }
+}
+</style>
+
+<div class="wrap">
+  <header>
+    <span class="eyebrow">github.com/arielelevy/lienzo · octubre 2026</span>
+    <h1>Un tablero para coordinar tus agentes de IA</h1>
+    <p>Cuando trabajás con varios agentes, seguir cada terminal y pasar contexto entre sesiones lleva tiempo. Lienzo reúne las sesiones en un tablero: podés ver su estado, mandar mensajes y responder permisos, incluso entre distintas PCs. Cada agente sigue corriendo en su propia terminal. Abajo podés recorrer su arquitectura.</p>
+    <div class="chips">
+      <span class="chip"><b>:7321</b> tablero, solo 127.0.0.1</span>
+      <span class="chip"><b>:7322</b> peers, IP de LAN, HMAC</span>
+      <span class="chip"><b>:7323</b> beacon UDP</span>
+      <span class="chip"><b>~/.lienzo</b> todo el estado</span>
+      <span class="chip"><b>4</b> PCs como máximo</span>
+    </div>
+  </header>
+
+  <div class="plano">
+    <div class="flujos" role="group" aria-label="Elegir un recorrido">
+      <button type="button" data-flujo="todo" aria-pressed="true">Todo</button>
+      <button type="button" data-flujo="estado" aria-pressed="false">Cómo se entera</button>
+      <button type="button" data-flujo="mensaje" aria-pressed="false">Mandar un mensaje</button>
+      <button type="button" data-flujo="permiso" aria-pressed="false">Contestar un permiso</button>
+      <button type="button" data-flujo="pcs" aria-pressed="false">Una tarjeta de otra PC</button>
+      <button type="button" data-flujo="copia" aria-pressed="false">Copiar archivos</button>
+    </div>
+
+    <div class="diagrama">
+      <svg id="plano" viewBox="0 0 1100 560" role="img" aria-label="Dos PCs con lienzo: en cada una, los agentes escriben hooks y transcripciones que el server lee, el server les teclea en la consola y le avisa al tablero por SSE; entre PCs, los listeners de peers se hablan con pedidos firmados y el beacon UDP las descubre.">
+        <defs>
+          <marker id="fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" style="fill: var(--dim)"/>
+          </marker>
+        </defs>
+
+        <!-- marcos de las dos PCs -->
+        <rect class="marco" x="20" y="20" width="640" height="525" rx="10"/>
+        <text class="pc" x="38" y="46">ariel</text>
+        <rect class="marco" x="760" y="20" width="320" height="525" rx="10"/>
+        <text class="pc" x="778" y="46">ariel 2</text>
+
+        <!-- PC A -->
+        <rect class="caja" x="250" y="62" width="180" height="46" rx="6"/>
+        <text class="nombre" x="340" y="82" text-anchor="middle">Tablero</text>
+        <text class="sub" x="340" y="98" text-anchor="middle">React, en el navegador</text>
+
+        <rect class="caja srv" x="200" y="170" width="280" height="80" rx="6"/>
+        <text class="nombre" x="340" y="196" text-anchor="middle">server.py</text>
+        <text class="sub t-mono" x="340" y="214" text-anchor="middle">127.0.0.1:7321</text>
+        <text class="sub" x="340" y="232" text-anchor="middle">sesiones · reglas · espejo · xfer</text>
+
+        <rect class="caja" x="40" y="182" width="140" height="56" rx="6"/>
+        <text class="nombre" x="110" y="205" text-anchor="middle">send · screen</text>
+        <text class="sub" x="110" y="223" text-anchor="middle">consola por PID</text>
+
+        <rect class="caja" x="40" y="330" width="160" height="140" rx="6"/>
+        <text class="nombre" x="120" y="354" text-anchor="middle">Agentes</text>
+        <text class="sub t-mono" x="120" y="378" text-anchor="middle">claude · codex</text>
+        <text class="sub t-mono" x="120" y="396" text-anchor="middle">pi · coda</text>
+        <text class="sub" x="120" y="424" text-anchor="middle">cada uno en su</text>
+        <text class="sub" x="120" y="440" text-anchor="middle">terminal (o tmux)</text>
+
+        <rect class="caja" x="250" y="330" width="190" height="50" rx="6"/>
+        <text class="nombre" x="345" y="351" text-anchor="middle">events · pending · answers</text>
+        <text class="sub t-mono" x="345" y="368" text-anchor="middle">~/.lienzo/</text>
+
+        <rect class="caja" x="250" y="420" width="190" height="50" rx="6"/>
+        <text class="nombre" x="345" y="441" text-anchor="middle">Transcripciones</text>
+        <text class="sub" x="345" y="458" text-anchor="middle">.jsonl · base de coda</text>
+
+        <rect class="caja" x="250" y="492" width="190" height="40" rx="6"/>
+        <text class="nombre" x="345" y="517" text-anchor="middle">origen en copy_roots</text>
+
+        <rect class="caja peer" x="520" y="180" width="120" height="60" rx="6"/>
+        <text class="nombre" x="580" y="203" text-anchor="middle">listener peers</text>
+        <text class="sub t-mono" x="580" y="221" text-anchor="middle">LAN:7322</text>
+
+        <rect class="caja peer" x="520" y="272" width="120" height="36" rx="6"/>
+        <text class="nombre" x="580" y="295" text-anchor="middle">beacon UDP</text>
+
+        <!-- PC B -->
+        <rect class="caja peer" x="780" y="180" width="130" height="60" rx="6"/>
+        <text class="nombre" x="845" y="203" text-anchor="middle">listener peers</text>
+        <text class="sub t-mono" x="845" y="221" text-anchor="middle">LAN:7322</text>
+
+        <rect class="caja peer" x="780" y="272" width="130" height="36" rx="6"/>
+        <text class="nombre" x="845" y="295" text-anchor="middle">beacon UDP</text>
+
+        <rect class="caja srv" x="780" y="330" width="280" height="64" rx="6"/>
+        <text class="nombre" x="920" y="355" text-anchor="middle">server.py</text>
+        <text class="sub" x="920" y="374" text-anchor="middle">ejecuta siempre sobre lo local</text>
+
+        <rect class="caja" x="780" y="420" width="130" height="50" rx="6"/>
+        <text class="nombre" x="845" y="441" text-anchor="middle">Agentes</text>
+        <text class="sub" x="845" y="458" text-anchor="middle">de esta PC</text>
+
+        <rect class="caja" x="930" y="420" width="130" height="50" rx="6"/>
+        <text class="nombre" x="995" y="441" text-anchor="middle">destino</text>
+        <text class="sub" x="995" y="458" text-anchor="middle">.parte + diario</text>
+
+        <!-- aristas: data-f = recorridos donde se encienden -->
+        <g class="edge" data-f="estado permiso pcs">
+          <line x1="360" y1="170" x2="360" y2="112" marker-end="url(#fl)"/>
+          <text x="368" y="146">SSE /events</text>
+        </g>
+        <g class="edge" data-f="mensaje permiso pcs">
+          <line x1="300" y1="108" x2="300" y2="166" marker-end="url(#fl)"/>
+          <text x="292" y="146" text-anchor="end">POST /send · /pending</text>
+        </g>
+        <g class="edge" data-f="mensaje">
+          <line x1="200" y1="210" x2="184" y2="210" marker-end="url(#fl)"/>
+        </g>
+        <g class="edge" data-f="mensaje">
+          <line x1="110" y1="238" x2="110" y2="326" marker-end="url(#fl)"/>
+          <text x="116" y="290">WriteConsoleInputW</text>
+        </g>
+        <g class="edge" data-f="estado permiso">
+          <line x1="200" y1="352" x2="246" y2="352" marker-end="url(#fl)"/>
+          <text x="223" y="344" text-anchor="middle">hooks</text>
+        </g>
+        <g class="edge" data-f="estado permiso">
+          <line x1="300" y1="330" x2="300" y2="254" marker-end="url(#fl)"/>
+          <text x="294" y="296" text-anchor="end">consume</text>
+        </g>
+        <g class="edge" data-f="permiso">
+          <line x1="400" y1="250" x2="400" y2="326" marker-end="url(#fl)"/>
+          <text x="406" y="296">decisión</text>
+        </g>
+        <g class="edge" data-f="estado">
+          <line x1="200" y1="445" x2="246" y2="445" marker-end="url(#fl)"/>
+          <text x="223" y="437" text-anchor="middle">escriben</text>
+        </g>
+        <g class="edge" data-f="estado">
+          <path d="M440,445 H470 V254" marker-end="url(#fl)"/>
+          <text x="476" y="410">lee la cola</text>
+        </g>
+        <g class="edge" data-f="copia">
+          <path d="M440,512 H500 V254" marker-end="url(#fl)"/>
+          <text x="506" y="500">lee bloques</text>
+        </g>
+        <g class="edge cruza" data-f="pcs copia">
+          <line x1="480" y1="210" x2="516" y2="210" marker-end="url(#fl)"/>
+        </g>
+        <g class="edge cruza" data-f="pcs copia">
+          <line x1="640" y1="200" x2="776" y2="200" marker-end="url(#fl)"/>
+          <text x="708" y="192" text-anchor="middle">firmado HMAC</text>
+        </g>
+        <g class="edge cruza" data-f="pcs">
+          <line x1="780" y1="226" x2="644" y2="226" marker-end="url(#fl)"/>
+          <text x="708" y="244" text-anchor="middle">espejo por SSE</text>
+        </g>
+        <g class="edge cruza udp" data-f="pcs">
+          <line x1="640" y1="290" x2="776" y2="290" marker-end="url(#fl)" marker-start="url(#fl)"/>
+          <text x="708" y="282" text-anchor="middle">cada 10 s</text>
+        </g>
+        <g class="edge cruza" data-f="pcs copia">
+          <line x1="845" y1="240" x2="845" y2="268" marker-end="url(#fl)"/>
+          <line x1="930" y1="240" x2="930" y2="326" marker-end="url(#fl)"/>
+          <path d="M910,210 H930 V240"/>
+          <text x="936" y="290">/peer/*</text>
+        </g>
+        <g class="edge" data-f="pcs">
+          <line x1="845" y1="394" x2="845" y2="416" marker-end="url(#fl)"/>
+        </g>
+        <g class="edge" data-f="copia">
+          <line x1="995" y1="394" x2="995" y2="416" marker-end="url(#fl)"/>
+        </g>
+      </svg>
+    </div>
+
+    <div class="pasos" aria-live="polite">
+      <div>
+        <h3 id="paso-titulo">Todo</h3>
+        <p id="paso-resumen" class="por-que"></p>
+      </div>
+      <ol id="paso-lista"></ol>
+    </div>
+  </div>
+
+  <section>
+    <span class="eyebrow">Regla de fondo</span>
+    <h2>Cada canal hace una sola cosa</h2>
+    <p>Lienzo nunca adivina el estado mirando la pantalla: lo dicen los hooks. Nunca guarda la conversación: la leen de lo que el agente ya escribió. Cada cosa tiene su canal, y cada canal tiene su manera de fallar.</p>
+    <div class="canales">
+      <div class="canal"><b>Descubrir</b><span>Cada 30 s el server recorre los procesos, lee el directorio de trabajo de cada agente por PEB y ubica su transcripción. Así aparecen hasta los que se abrieron antes de instalar nada.</span></div>
+      <div class="canal"><b>Estado</b><span>Hooks de los agentes (<code>SessionStart</code>, <code>UserPromptSubmit</code>, <code>Stop</code>, <code>PermissionRequest</code>) escriben un archivo por evento en <code>~/.lienzo/events</code>; el server los consume y los borra.</span></div>
+      <div class="canal"><b>Contenido</b><span>Las transcripciones <code>.jsonl</code> (y la base de CODA, en solo lectura), leídas por la cola: nunca enteras.</span></div>
+      <div class="canal"><b>Escribir</b><span><code>AttachConsole</code> + <code>WriteConsoleInputW</code> por PID: sin foco y aunque la pestaña esté oculta. Fuera de Windows, <code>tmux send-keys</code>. Lo largo viaja como un <code>.md</code> adjunto que el agente lee por ruta.</span></div>
+      <div class="canal"><b>Permisos</b><span>El hook <code>PermissionRequest</code> es sincrónico: deja el pedido en <code>pending/</code> y espera hasta 60 s la decisión en <code>answers/</code>. Si nadie contesta, el prompt aparece en la terminal como siempre.</span></div>
+      <div class="canal"><b>Avisar al tablero</b><span>SSE en <code>/events</code>: cada cambio de sesión, permiso, flecha o regla, más un latido con el sello del build.</span></div>
+    </div>
+  </section>
+
+  <section>
+    <span class="eyebrow">Varias PCs</span>
+    <h2>Cada PC es dueña de lo suyo</h2>
+    <div class="dos">
+      <div style="display:grid;gap:12px">
+        <p>Las teclas, la pantalla, los hooks, los permisos y la memoria son siempre de la máquina donde corre el proceso. Nada de eso se replica: el tablero de cualquier PC le pide la acción a la PC dueña, y ella la ejecuta sobre lo local.</p>
+        <p>Lo que sí viaja es una foto: cada server se suscribe por SSE a <code>/peer/events</code> de las demás y arma un espejo en memoria. <code>GET /sessions</code> mezcla lo propio con lo espejado y una acción sobre una tarjeta ajena se reenvía sola.</p>
+        <p class="nota">Un 503 trae <code>no_llego: true</code> solo cuando el pedido seguro no salió. Sin esa marca (timeout, corte a mitad) pudo haberse ejecutado del otro lado, y no se reintenta solo.</p>
+        <p class="nota local">El emparejamiento usa una implementación propia de SPAKE2 sobre MODP de 2048 bits, hecha con la biblioteca estándar de Python. La palabra de la lista EFF autentica el intercambio; la clave compartida se obtiene de secretos efímeros. Cada intento fallido consume la oferta de emparejamiento.</p>
+      </div>
+      <figure>
+        <svg viewBox="0 0 520 250" role="img" aria-label="Qué cubre la firma de un pedido entre PCs: método, ruta sin query, timestamp, nonce y cuerpo, con HMAC-SHA256 de la clave del par; el que recibe rechaza fuera de ±30 s y nonces repetidos.">
+          <defs>
+            <marker id="fl2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" style="fill: var(--dim)"/></marker>
+          </defs>
+          <g font-size="12">
+            <rect x="10" y="14" width="92" height="30" rx="4" fill="var(--bg)" stroke="var(--line)"/><text x="56" y="34" text-anchor="middle" fill="currentColor" class="t-mono">método</text>
+            <rect x="10" y="54" width="92" height="30" rx="4" fill="var(--bg)" stroke="var(--line)"/><text x="56" y="74" text-anchor="middle" fill="currentColor" class="t-mono">ruta</text>
+            <rect x="10" y="94" width="92" height="30" rx="4" fill="var(--bg)" stroke="var(--line)"/><text x="56" y="114" text-anchor="middle" fill="currentColor" class="t-mono">ts</text>
+            <rect x="10" y="134" width="92" height="30" rx="4" fill="var(--bg)" stroke="var(--line)"/><text x="56" y="154" text-anchor="middle" fill="currentColor" class="t-mono">nonce</text>
+            <rect x="10" y="174" width="92" height="30" rx="4" fill="var(--bg)" stroke="var(--line)"/><text x="56" y="194" text-anchor="middle" fill="currentColor" class="t-mono">cuerpo</text>
+          </g>
+          <g stroke="var(--dim)" stroke-width="1.3" fill="none">
+            <path d="M102,29 C140,29 140,109 168,109"/><path d="M102,69 C130,69 140,109 168,109"/><path d="M102,109 H168"/><path d="M102,149 C130,149 140,109 168,109"/><path d="M102,189 C140,189 140,109 168,109" marker-end="url(#fl2)"/>
+          </g>
+          <rect x="172" y="84" width="130" height="50" rx="5" fill="var(--peer-soft)" stroke="var(--peer)"/>
+          <text x="237" y="105" text-anchor="middle" font-size="13" font-weight="600" fill="currentColor">HMAC-SHA256</text>
+          <text x="237" y="123" text-anchor="middle" font-size="11" fill="var(--dim)">clave del par</text>
+          <line x1="302" y1="109" x2="342" y2="109" stroke="var(--peer)" stroke-width="1.4" marker-end="url(#fl2)"/>
+          <rect x="346" y="40" width="164" height="150" rx="5" fill="var(--bg)" stroke="var(--line)"/>
+          <text x="358" y="62" font-size="12" font-weight="600" fill="currentColor">el que recibe rechaza</text>
+          <text x="358" y="84" font-size="11.5" fill="var(--dim)">PC no emparejada: 401</text>
+          <text x="358" y="100" font-size="11.5" fill="var(--dim)">sin leer el cuerpo</text>
+          <text x="358" y="122" font-size="11.5" fill="var(--dim)">reloj a más de ±30 s</text>
+          <text x="358" y="144" font-size="11.5" fill="var(--dim)">nonce repetido (replay)</text>
+          <text x="358" y="166" font-size="11.5" fill="var(--dim)">firma distinta</text>
+          <text x="10" y="236" font-size="11" fill="var(--dim)">X-Lienzo-Peer · X-Lienzo-Ts · X-Lienzo-Nonce · X-Lienzo-Sig</text>
+        </svg>
+        <figcaption>Todo pedido entre PCs firma método, ruta, hora, nonce y cuerpo. Sin los cuatro headers, o desde una PC que no está emparejada, el 401 sale antes de leer un byte del cuerpo.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section>
+    <span class="eyebrow">xfer.py · un robocopy /Z /MT hecho en casa</span>
+    <h2>Copiar archivos sin abrir otra puerta</h2>
+    <p>Va por el mismo listener de peers: sin SMB, sin un puerto nuevo, sin otra credencial. Cada bloque de 8 MiB es su propio pedido firmado, así que la firma de siempre alcanza. Origen y destino tienen que caer en <code>copy_roots</code> de su PC.</p>
+    <div class="dos">
+      <ol class="cadena">
+        <li><div><span class="quien">la que manda</span>Lista el origen y le pregunta al destino qué tiene: hashes por bloque del final o del diario del <code>.parte</code>.</div></li>
+        <li><div><span class="quien">la que manda</span>Lee cada bloque, 6 en vuelo, y lo hashea con sha256. Si el destino ya lo tiene igual, no viaja.</div></li>
+        <li><div><span class="quien">la que recibe</span>Verifica el hash del bloque (422 si llegó distinto: se vuelve a mandar), lo escribe en <code>&lt;archivo&gt;.parte</code>, fsync, y lo anota en el diario.</div></li>
+        <li><div><span class="quien">la que recibe</span>Al cerrar relee el <code>.parte</code> entero contra la lista de hashes. Si falta o difiere un bloque, contesta 409 con cuáles.</div></li>
+        <li><div><span class="quien">la que recibe</span>Recién con todo verificado renombra al nombre bueno: nunca queda un archivo a medias con ese nombre.</div></li>
+        <li><div><span class="quien">las dos</span>Cada 256 MB y al cerrar, le piden a WSL que suelte la caché del archivo, que si no se come la memoria de Windows.</div></li>
+      </ol>
+      <div style="display:grid;gap:12px">
+        <p class="nota">Un corte de red, un reinicio del server o de la PC retoman desde el diario del que recibe y el registro de hechos del que manda: a mitad del árbol, sin releer lo verificado.</p>
+        <p class="nota">Los archivos de menos de 1 MiB viajan en paquetes de hasta 256: miles de recortes de 100 KB no pagan un pedido cada uno.</p>
+        <p class="nota local">Se frena solo si cualquiera de las dos PCs baja de 1,5 GB libres, la misma reserva que decide cuántos agentes entran. Frenado no es error: sigue cuando se libera.</p>
+      </div>
+    </div>
+    <div class="medido">
+      <div class="dato"><div class="n">12 s</div><span>en retomar después de reiniciar el lienzo del que recibía, al 40 % de 2 GB</span></div>
+      <div class="dato"><div class="n">1,5 GB/s</div><span>sha256 con SHA-NI en la CPU de la prueba (blake2b: 0,56 GB/s). Es velocidad de hashing, no de transferencia.</span></div>
+      <div class="dato"><div class="n">149 MB/s</div><span>leyendo un archivo grande de WSL por 9p; con archivos chicos, ~600/s</span></div>
+      <div class="dato"><div class="n pend">sin medir</div><span>velocidad sostenida entre las dos PCs: la memoria no pasó de la reserva el tiempo suficiente</span></div>
+    </div>
+  </section>
+
+
+  <section id="chrome-remoto" aria-labelledby="chrome-titulo">
+    <span class="eyebrow">Chrome remoto · actualizado el 10 de octubre de 2026</span>
+    <h2 id="chrome-titulo">Tu Chrome de otra PC, dentro de una pestaña</h2>
+    <p>La vista de ventana completa comparte Chrome real en Windows: perfil existente, pestañas, barra de direcciones, menús y popups propios. Recuerda el perfil elegido por PC; al entrar conecta una ventana existente o abre el perfil si no hay ninguna. Los controles de Lienzo quedan en ⋮. Cerrar la vista deja Chrome abierto.</p>
+    <figure style="margin:24px 0"><img src="chrome-remoto.png" width="2560" height="1440" alt="El Chrome de otra PC, con sus perfiles y sesiones, dentro de una pestaña del navegador local" loading="lazy" style="width:100%;height:auto;border:1px solid var(--line);border-radius:6px"><figcaption class="nota">Captura real del modo ventana: el Chrome de la otra PC, con su perfil, sus pestañas y su barra, dentro de una pestaña del navegador local. Sus popups se incluyen dentro del área compartida; lo que sobresale del borde queda recortado.</figcaption></figure>
+    <div class="plano">
+      <svg viewBox="0 0 1000 280" role="img" aria-labelledby="chrome-diagrama-titulo chrome-diagrama-desc">
+        <title id="chrome-diagrama-titulo">Recorrido de imagen y entradas del Chrome remoto</title>
+        <desc id="chrome-diagrama-desc">La pestaña se conecta por WebSocket sobre TCP al Lienzo local en 7321. Este conecta por WebSocket sobre TCP al Lienzo remoto en 7322 con mensajes cifrados y autenticados. Un pipe comunica con el worker Windows, que captura Chrome con PrintWindow y aplica entradas Win32. PNG y cursor vuelven al canvas; el visor confirma cada cuadro.</desc>
+        <defs><marker id="chrome-flecha" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
+        <g fill="none" stroke="currentColor" stroke-width="1.5" marker-start="url(#chrome-flecha)" marker-end="url(#chrome-flecha)"><path d="M170 90H230"/><path d="M400 90H490"/><path d="M660 90H720"/><path d="M805 120V195"/></g>
+        <g><rect class="caja" x="0" y="55" width="170" height="65" rx="5"/><rect class="caja srv" x="230" y="55" width="170" height="65" rx="5"/><rect class="caja peer" x="490" y="55" width="170" height="65" rx="5"/><rect class="caja" x="720" y="55" width="170" height="65" rx="5"/><rect class="caja" x="720" y="195" width="170" height="65" rx="5"/></g>
+        <g fill="currentColor" text-anchor="middle" font-size="16"><text x="85" y="81">Pestaña local</text><text x="85" y="104" font-size="12">canvas · mouse · teclado</text><text x="315" y="81">Lienzo local</text><text x="315" y="104" font-size="12">:7321 · WebSocket / TCP</text><text x="575" y="81">Lienzo remoto</text><text x="575" y="104" font-size="12">:7322 · WebSocket / TCP</text><text x="805" y="81">Worker Windows</text><text x="805" y="104" font-size="12">browser_window.py</text><text x="805" y="222">Chrome real</text><text x="805" y="245" font-size="12">perfil y ventanas de esa PC</text><text x="445" y="35" font-size="12">cifrado + autenticación</text><text x="690" y="142" font-size="12">pipes</text><text x="890" y="158" font-size="12">PrintWindow</text><text x="890" y="177" font-size="12">entrada Win32</text><text x="340" y="190" font-size="14">← PNG binario + cursor · ACK →</text><text x="340" y="220" font-size="14">mouse / clics / teclas →</text></g>
+      </svg>
+      <p class="nota"><b>TCP, no UDP ni RDP.</b> WebSocket (RFC 6455) empieza con Upgrade HTTP y mantiene la conexión. UDP :7323 descubre PCs en la LAN; no transporta la pantalla de Chrome. Entre PCs los mensajes tienen cifrado, autenticación y un contador por sentido.</p>
+    </div>
+    <h3 style="margin-top:24px">Cómo se reduce la demora</h3>
+    <ul><li>Captura continua: se envía PNG de la región modificada; una imagen sin cambios no se reenvía. No hay un POST por cada cuadro.</li><li>Como máximo dos cuadros sin confirmar. El visor envía ACK después de dibujar para acotar la cola.</li><li>Movimientos consecutivos conservan la posición más reciente y salen con requestAnimationFrame. Clics y teclas no esperan la siguiente captura.</li><li>La entrada despierta la captura en reposo. Una pestaña oculta pausa las imágenes. El cursor se transmite también cuando la imagen no cambió.</li></ul>
+    <p class="nota">Imagen y entrada comparten TCP: la congestión puede sumar demora. No se publicó una medición de latencia de extremo a extremo; WebRTC/UDP no está implementado. No se afirma equivalencia de rendimiento con RDP.</p>
+    <h3 style="margin-top:24px">El otro modo: vista por pestañas</h3>
+    <p>Usa Chrome DevTools Protocol mediante el worker de depuración, con pestañas y navegación propias de Lienzo. Para compartir un perfil habitual se habilita chrome://inspect/#remote-debugging y se autoriza la conexión en Chrome. La ventana completa usa captura y entrada Win32, y no necesita ese modo de depuración. En una pantalla táctil, el modo ventana interpreta un toque como clic y un arrastre como scroll.</p>
+    <p class="nota">Fuentes: <a href="https://github.com/arielelevy/lienzo/blob/main/README.md#chrome-remoto">README</a>, <a href="https://github.com/arielelevy/lienzo/blob/main/lienzo/browser_stream.py">canal persistente</a>, <a href="https://github.com/arielelevy/lienzo/blob/main/lienzo/browser_window.py">captura e entrada Windows</a>. Estado revisado contra el código el 2026-10-08.</p>
+  </section>
+
+  <section id="memoria" aria-labelledby="memoria-titulo">
+    <span class="eyebrow">Memoria del proyecto · actualizado el 10 de octubre de 2026</span>
+    <h2 id="memoria-titulo">Lo que pasa por el lienzo queda en la memoria del proyecto</h2>
+    <p>Una base SQLite por instancia del lienzo, <code>~/.lienzo/conocimiento.sqlite</code>, privada y fuera de los repos; el proyecto es una dimensión de cada tabla y los cuerpos de encargos e informes quedan como archivos por proyecto. No hay que registrar nada: el proyecto es la carpeta. La primera vez que el lienzo ve una sesión en una carpeta crea su proyecto (la raíz del repo; un worktree es el del repo principal) y la sesión. El remote sólo sirve para unir la misma carpeta en dos PCs.</p>
+    <div class="dos">
+      <ol class="cadena">
+        <li><div><span class="quien">captura</span>Cada pedido, respuesta final, envío entre sesiones, disparo de una regla «cuando termine» y aviso automático queda como captura <code>observado</code>, con sesión, agente, modelo, PC y hora. La escribe una cola con hilo propio: el lock de las tarjetas nunca espera al disco.</div></li>
+        <li><div><span class="quien">informe</span>Si una respuesta final termina con un bloque <code>conocimiento</code> (JSON con hallazgos, decisiones y sus alternativas, preguntas, mediciones, reglas, temas y evidencia), el server lo valida entero y lo incorpora al grafo. Con un error no entra nada y quedan los errores por posición.</div></li>
+        <li><div><span class="quien">veredicto</span>Nada pasa a <code>vigente</code> ni <code>confirmado</code> solo: lo decide la coordinadora con un veredicto atómico, con motivo y respaldo. Corregir pide la evidencia de la corrección; contestar, el vínculo que contesta.</div></li>
+        <li><div><span class="quien">recuperación</span>Joins por archivos y temas, BM25 en FTS5 y expansión por el grafo con CTE recursivo. «¿Por qué se descartó X?» recorre la decisión que la descarta y su fundamento, y avisa si un apoyo cayó.</div></li>
+        <li><div><span class="quien">aprendizaje</span>Los incidentes que se repiten se agrupan; una regla derivada de uno queda cuestionada si vuelve a pasar después de aprobarla.</div></li>
+      </ol>
+      <div style="display:grid;gap:12px">
+        <p class="nota">No se guardan adjuntos (sólo su nombre), secretos con forma conocida (claves privadas, tokens, <code>password=</code>, <code>sig=</code>: se tapan antes de encolar) ni las carpetas temporales del sistema. El texto con U+FFFD o mojibake se rechaza con línea y columna.</p>
+        <p class="nota">La búsqueda en la prosa (encargos, informes y capturas) es aparte y a pedido: vuelve marcada «prosa, no declarado», separada del conocimiento con estado. Cualquier agente la consulta desde su terminal con <code>memoria.py</code>, que deduce el proyecto por la carpeta.</p>
+        <p class="nota local">Entre PCs la memoria se replica por el listener firmado, cada 120 s. Cada PC trae de las demás los cambios que nacieron allá, con cursores que avanzan en la misma transacción que el lote: un corte a mitad no aplica nada. Un reloj híbrido ordena las ediciones aunque los relojes difieran; los choques y duplicados quedan para la coordinadora, sin fusionar.</p>
+      </div>
+    </div>
+    <div class="medido">
+      <div class="dato"><div class="n">2 MB</div><span>crece la base el día más cargado de la última semana (1525 capturas, 990 KB de texto)</span></div>
+      <div class="dato"><div class="n">17 ms</div><span>una consulta sobre la base real del proyecto lienzo (26 ms sumando la prosa)</span></div>
+      <div class="dato"><div class="n">5 de 5</div><span>mutantes destructivos de la memoria detectados por las pruebas; el de control sobrevive, como debe</span></div>
+      <div class="dato"><div class="n pend">sin medir</div><span>la réplica entre las dos PCs reales: probada con dos bases simuladas</span></div>
+    </div>
+    <p class="nota">Fuentes: <a href="https://github.com/arielelevy/lienzo/blob/main/docs/propuesta-memoria-2026-10-08/v5.md">diseño v5 y sus anexos</a>, <a href="https://github.com/arielelevy/lienzo/blob/main/lienzo/captura.py">captura</a>, <a href="https://github.com/arielelevy/lienzo/blob/main/lienzo/conocimiento.py">base y grafo</a>, <a href="https://github.com/arielelevy/lienzo/blob/main/lienzo/replica.py">réplica</a>. Estado revisado contra el código el 2026-10-10.</p>
+  </section>
+
+  <section>
+    <span class="eyebrow">La API</span>
+    <h2>Las rutas que importan</h2>
+    <p>En <code>127.0.0.1:7321</code>, JSON; las escrituras piden <code>X-Lienzo: 1</code>. Una tarjeta de otra PC se maneja igual que una local: el server reenvía el pedido. El skill lo envuelve en <code>coordinar.py</code>; la lista completa está en el README.</p>
+    <div class="api">
+      <div class="grupo"><h3>Tarjetas</h3><div class="ruta"><span class="verbo">GET</span><code>/sessions</code><span>todas las tarjetas, de todas las PCs</span></div><div class="ruta"><span class="verbo">GET</span><code>/events</code><span>SSE con cada cambio</span></div><div class="ruta"><span class="verbo">POST</span><code>/sessions/&lt;sid&gt;/send</code><span><code>{text}</code>: teclea en su terminal</span></div><div class="ruta"><span class="verbo">POST</span><code>/pending/&lt;id&gt;</code><span><code>{decision: allow|deny}</code>: contesta un permiso</span></div><div class="ruta"><span class="verbo">POST</span><code>/sessions/&lt;sid&gt;/interrupt</code><span>un Esc: corta el turno</span></div></div>
+      <div class="grupo"><h3>Sesiones y PCs</h3><div class="ruta"><span class="verbo">POST</span><code>/sessions/launch</code><span><code>{pc?, cwd, agent, title}</code>: sesión nueva</span></div><div class="ruta"><span class="verbo">POST</span><code>/rules</code><span><code>{kind: on_stop, from, to, text}</code>: «cuando termine»</span></div><div class="ruta"><span class="verbo">GET</span><code>/peers</code><span>las PCs y su salud</span></div><div class="ruta"><span class="verbo">POST</span><code>/xfer</code><span><code>{pc, origen, destino}</code>: copiar a otra PC</span></div><div class="ruta"><span class="verbo">POST</span><code>/restart</code><span><code>{pc?}</code>: reiniciar el server de una PC</span></div></div>
+      <div class="grupo"><h3>Memoria</h3><div class="ruta"><span class="verbo">GET</span><code>/conocimiento/&lt;p&gt;/briefing</code><span>lo vigente, lo abierto, los avisos y lo cambiado desde el cierre</span></div><div class="ruta"><span class="verbo">GET</span><code>/conocimiento/&lt;p&gt;/preguntar</code><span><code>?q=&amp;prosa=1</code>: candidatos con su respaldo</span></div><div class="ruta"><span class="verbo">GET</span><code>/conocimiento/&lt;p&gt;/capturas</code><span>lo que pasó por el lienzo</span></div><div class="ruta"><span class="verbo">POST</span><code>/conocimiento/&lt;p&gt;/veredictos</code><span><code>{items, por}</code>: estados y vínculos de una vez</span></div><div class="ruta"><span class="verbo">POST</span><code>/conocimiento/replicar</code><span><code>{pc?}</code>: traer ya lo nuevo de otra PC</span></div></div>
+    </div>
+    <p class="nota">Entre PCs, el listener <code>:7322</code> atiende <code>/peer/*</code>: las mismas acciones, siempre firmadas y siempre ejecutadas sobre lo local de la PC que las recibe.</p>
+  </section>
+
+  <section>
+    <span class="eyebrow">El código</span>
+    <h2>Los módulos, por capa</h2>
+    <div class="modulos">
+      <div class="capa">
+        <h3>Ver</h3>
+        <div class="modulo"><code>procs.py · procinfo.py</code><span>barrido de procesos, liveness, cwd por PEB</span></div>
+        <div class="modulo"><code>backend.py · tmux.py</code><span>fuentes Windows y tmux, y por cuál va cada tarjeta</span></div>
+        <div class="modulo"><code>hook.py</code><span>hook único de los agentes; espera de permisos con nonce</span></div>
+        <div class="modulo"><code>transcripts.py</code><span>la cola de las transcripciones, digest por turno, denegados</span></div>
+        <div class="modulo"><code>coda.py</code><span>log y base de CODA</span></div>
+        <div class="modulo"><code>screen.py</code><span>buffer de consola: sugerencias y diálogos de la TUI</span></div>
+      </div>
+      <div class="capa">
+        <h3>Decidir y actuar</h3>
+        <div class="modulo"><code>server.py</code><span>HTTP + SSE, túnel, hilos, rutas del tablero y de peers</span></div>
+        <div class="modulo"><code>sessions.py</code><span>máquina de estados de cada tarjeta, envío, barrido</span></div>
+        <div class="modulo"><code>rules.py · rules_api.py</code><span>«cuando termine», programadas, Continuar automático</span></div>
+        <div class="modulo"><code>send.py</code><span>teclas en la consola por PID</span></div>
+        <div class="modulo"><code>launch.py · restore.py</code><span>lanzar y relanzar sesiones</span></div>
+        <div class="modulo"><code>autoaprobar.py</code><span>auto-aprobar, un proveedor por forma de pedir permiso</span></div>
+      </div>
+      <div class="capa">
+        <h3>Entre PCs</h3>
+        <div class="modulo cruza"><code>federation.py</code><span>firma, peers.json, cliente SSE, transporte</span></div>
+        <div class="modulo cruza"><code>pairing.py</code><span>emparejamiento con SPAKE2</span></div>
+        <div class="modulo cruza"><code>mirror.py</code><span>espejo de cada peer, enrutado y salud</span></div>
+        <div class="modulo cruza"><code>beacon.py</code><span>descubrimiento por UDP y cambio de IP</span></div>
+        <div class="modulo cruza"><code>secretos.py</code><span>credenciales de git y secretos, cifrados con la clave del par</span></div>
+        <div class="modulo cruza"><code>xfer.py</code><span>copiar archivos: bloques, diario, verificación</span></div>
+        <div class="modulo cruza"><code>replica.py</code><span>la memoria de cada proyecto, entre PCs</span></div>
+      </div>
+      <div class="capa">
+        <h3>Memoria</h3>
+        <div class="modulo"><code>captura.py</code><span>proyecto por carpeta; pedidos, respuestas y envíos a la base</span></div>
+        <div class="modulo"><code>conocimiento.py</code><span>una SQLite por instancia, el proyecto como dimensión: nodos, vínculos, historial, FTS5</span></div>
+        <div class="modulo"><code>veredictos.py</code><span>veredictos, cierre de ronda, briefing y recuperación</span></div>
+        <div class="modulo"><code>aprendizaje.py</code><span>recurrencias, reglas cuestionadas, apoyos rechazados</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <span class="eyebrow">Archivos, y una base por proyecto</span>
+    <h2>Todo el estado es una carpeta</h2>
+<pre class="disco">~/.lienzo/
+  events/ pending/ answers/   <span class="c"># hooks y permisos en curso</span>
+  sessions/                   <span class="c"># una tarjeta por sesión</span>
+  links.json  rules.json      <span class="c"># flechas y conexiones</span>
+  config.json                 <span class="c"># launch_roots, copy_roots, auto_*, git_check</span>
+  peer.json   peers.json      <span class="c"># esta PC y las emparejadas, con la clave del par</span>
+  restaurar.json              <span class="c"># cómo relanzar los agentes tras un reinicio</span>
+  xfer/                       <span class="c"># copias en curso y hashes de lo recibido</span>
+  adjuntos/   launch/         <span class="c"># textos largos enviados y .cmd lanzados</span>
+  conocimiento.sqlite         <span class="c"># la memoria de todos los proyectos, replicada entre PCs</span>
+  proyectos/&lt;proyecto&gt;/       <span class="c"># cuerpos de encargos e informes y evidencia</span>
+  lienzo.log                  <span class="c"># una línea por hecho</span></pre>
+  </section>
+
+  <footer>
+    <span>Lienzo · MIT</span>
+    <a href="https://github.com/arielelevy/lienzo">github.com/arielelevy/lienzo</a>
+    <span>Python 3.14, sólo biblioteca estándar · React + Vite</span>
+  </footer>
+</div>
+
+<script>
+const FLUJOS = {
+  todo: {
+    t: "Todo",
+    r: "Teal es lo que pasa dentro de una PC; naranja, lo que cruza la red. Elegí un recorrido para seguirlo.",
+    p: [
+      "Los agentes corren en sus propias terminales; Lienzo no los hospeda.",
+      "El server se entera por hooks y transcripciones, y contesta tecleando en la consola.",
+      "El tablero sólo habla con su server local, por HTTP y SSE.",
+      "Entre PCs habla el listener de peers, con cada pedido firmado.",
+    ],
+  },
+  estado: {
+    t: "Cómo se entera",
+    r: "Nunca se raspa la pantalla para saber el estado: lo dicen los hooks, y el contenido sale de lo que el agente ya escribe.",
+    p: [
+      "El agente dispara un hook (SessionStart, UserPromptSubmit, Stop…) que escribe un archivo en ~/.lienzo/events.",
+      "El server lo consume, lo borra y actualiza la máquina de estados de la tarjeta.",
+      "Lee la cola de la transcripción para el pedido, la respuesta y lo que va haciendo.",
+      "Empuja el cambio al tablero por SSE.",
+    ],
+  },
+  mensaje: {
+    t: "Mandar un mensaje",
+    r: "Se escribe en la consola del proceso, sin robar el foco y aunque la pestaña esté oculta.",
+    p: [
+      "El tablero hace POST /sessions/<sid>/send.",
+      "El server mira que la tarjeta reciba (no stopped, con consola) y elige cómo: más de 500 caracteres viajan como .md adjunto.",
+      "send.py se engancha a la consola del PID (AttachConsole) y teclea con WriteConsoleInputW. Fuera de Windows, tmux send-keys.",
+    ],
+  },
+  permiso: {
+    t: "Contestar un permiso",
+    r: "El hook PermissionRequest es sincrónico: espera la respuesta del tablero hasta 60 s y, si no llega, el prompt aparece en la terminal como siempre.",
+    p: [
+      "El hook deja el pedido en pending/ y queda esperando.",
+      "El server lo levanta y la tarjeta pasa a «te necesita», con el comando y Permitir/Denegar.",
+      "El tablero contesta con POST /pending/<id>.",
+      "El server escribe la decisión en answers/ y el hook la devuelve al agente.",
+    ],
+  },
+  pcs: {
+    t: "Una tarjeta de otra PC",
+    r: "Cada PC es dueña de lo suyo: la otra le pide la acción, nunca la ejecuta por su cuenta.",
+    p: [
+      "El beacon UDP anuncia cada PC cada 10 s; con los emparejados, firmado, para seguirlos si cambian de IP.",
+      "Cada server se suscribe a /peer/events de los demás y arma un espejo: así el tablero ve todas las tarjetas.",
+      "Una acción sobre una tarjeta ajena sale del tablero local, que la reenvía firmada al listener de la PC dueña.",
+      "La PC dueña la ejecuta sobre su agente local y devuelve la respuesta tal cual.",
+    ],
+  },
+  copia: {
+    t: "Copiar archivos",
+    r: "POST /xfer: bloques firmados por el mismo listener, diario del lado que recibe, y nada con el nombre bueno hasta verificar.",
+    p: [
+      "El server que manda lee el origen (dentro de copy_roots) en bloques de 8 MiB, 6 en vuelo.",
+      "Cada bloque viaja como un pedido firmado a /peer/xfer/bloque.",
+      "La PC que recibe verifica el hash, escribe en .parte y anota el bloque en el diario.",
+      "Al cerrar relee todo, compara con la lista de hashes y renombra.",
+    ],
+  },
+};
+const svg = document.getElementById("plano");
+const titulo = document.getElementById("paso-titulo");
+const resumen = document.getElementById("paso-resumen");
+const lista = document.getElementById("paso-lista");
+function elegir(id) {
+  const f = FLUJOS[id] || FLUJOS.todo;
+  document.querySelectorAll(".flujos button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.flujo === id)));
+  svg.classList.toggle("filtrando", id !== "todo");
+  svg.querySelectorAll(".edge").forEach((g) => g.classList.toggle("on", (g.dataset.f || "").split(" ").includes(id)));
+  titulo.textContent = f.t;
+  resumen.textContent = f.r;
+  lista.replaceChildren(...f.p.map((x) => { const li = document.createElement("li"); li.textContent = x; return li; }));
+  try { localStorage.setItem("lienzo-arq-flujo", id); } catch (e) {}
+}
+document.querySelectorAll(".flujos button").forEach((b) => b.addEventListener("click", () => elegir(b.dataset.flujo)));
+let inicial = "todo";
+const hash = location.hash.slice(1);
+if (FLUJOS[hash]) inicial = hash;
+else { try { inicial = localStorage.getItem("lienzo-arq-flujo") || "todo"; } catch (e) {} }
+elegir(FLUJOS[inicial] ? inicial : "todo");
+</script>
+
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6fa6e119f303f06',t:'MTc5ODIyODgwNQ=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6fa6e119f303f06',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body></html>
