@@ -6,7 +6,7 @@
 
 <p align="center">
   <a href="LICENSE"><img alt="Licencia propietaria" src="https://img.shields.io/badge/Licencia-Propietaria-64748b"></a>
-  <img alt="Versi&#243;n 0.53.0" src="https://img.shields.io/badge/Versi%C3%B3n-0.53.0-10a37f">
+  <img alt="Versi&#243;n 0.54.0" src="https://img.shields.io/badge/Versi%C3%B3n-0.54.0-10a37f">
   <img alt="Claude Code" src="https://img.shields.io/badge/Claude_Code-d97757">
   <img alt="Codex" src="https://img.shields.io/badge/Codex-10a37f">
   <img alt="coda" src="https://img.shields.io/badge/coda-5b9cff">
@@ -43,8 +43,7 @@ que sirven para la siguiente.
 
 Captura con datos inventados.
 
-**Versión 0.53.0.** Incluye un servidor MCP local para Claude Code, Kiro y Codex, y la planificación de
-objetivos con Claude o Codex.
+**Versión 0.54.0.** [MCP local y remoto](#mcp-local-y-remoto) · [Aprendizaje para agentes](#aprendizaje-para-agentes)
 
 ## Una fábrica de software
 
@@ -112,10 +111,7 @@ es lo que querés lograr y se entrega en olas cortas, cada una con uno o varios 
 - **Con tu OK y sin sorpresas.** Un borrador espera tu decisión antes de darse por hecho. Antes de lanzar se
   comprueban cuenta, memoria, disco, cuota, PC y herramientas; si algo falla, la tarjeta dice qué hacer. Se puede
   elegir la cuenta, incluida una de sólo lectura y preparación, y ante un límite de uso queda un traspaso.
-- **Con herramientas MCP.** Lienzo trae su propio servidor MCP local: Claude Code, Kiro y Codex consultan objetivos,
-  olas y tarjetas, lanzan y cierran frentes, piden QA y leen informes con herramientas, sin aprender la API. Aceptar,
-  rechazar o responder una decisión sólo se ejecuta con tu confirmación explícita, y el servidor nunca sale de tu PC.
-  Las consultas devuelven un resumen breve por defecto y el detalle completo cuando el agente lo pide.
+- **Con herramientas MCP.** Los agentes pueden consultar el avance de Factory y leer informes. El [tipo de conexión](#mcp-local-y-remoto) determina qué acciones tienen disponibles.
 - **Desde el celular.** La [app Android](#app-android) muestra cada objetivo con sus olas y sus acciones: responder
   decisiones, prender o apagar el release, aprobar un push y cerrar el objetivo, con la firma del teléfono emparejado.
   Un objetivo que prohíbe el push no lo ofrece.
@@ -132,6 +128,28 @@ es lo que querés lograr y se entrega en olas cortas, cada una con uno o varios 
   agente: un goal que fijaste vos se conserva. Antes de fijarlo, frena si la cuenta está sin cuota, y al reanudar
   una sesión no lo duplica. Cada agente muestra qué puede hacer con su goal, sus comandos `/` y, si todavía no se
   puede administrar, por qué.
+
+## MCP local y remoto
+
+**En la PC**, Claude Code, Kiro y Codex pueden usar el servidor local `lienzo_mcp` por stdio.
+Las herramientas pasan por las mismas validaciones que el tablero. Por ejemplo, una coordinadora
+puede consultar las olas, lanzar frentes y pedir QA. Un frente puede entregar su informe con
+`entregar_informe`. Las operaciones que requieren confirmación conservan ese requisito.
+
+**Desde un agente remoto**, la entrada opcional `/mcp` usa HTTP con streaming y puede publicarse
+por Tailscale Funnel. Requiere un token de acceso y una lista explícita de herramientas permitidas.
+Sin esa lista, el agente no recibe herramientas. La conexión es independiente del tablero y de la app Android.
+
+| Qué necesita saber el agente | Herramientas de consulta que se pueden habilitar |
+|---|---|
+| Qué objetivos hay y cuál es su alcance | `ver_objetivos`, `ver_objetivo` |
+| En qué ola está el trabajo y cuánto avanzó | `ver_olas`, `ver_progreso`, `ver_tarjeta_ola` |
+| Qué frentes están trabajando | `resumen_frentes`, `listar_frentes` |
+| Qué se entregó y con qué evidencia | `listar_informes`, `leer_informe` |
+
+La única escritura que se puede habilitar por esta vía es `enviar_mensaje`. El destino debe ser
+`supervisora` y el mensaje queda identificado como remoto. El agente remoto no puede aprobar
+decisiones, reiniciar el servidor ni dar órdenes directas a los frentes.
 
 ## La coordinación como metodología
 
@@ -231,17 +249,36 @@ Lo aprendido vuelve por tres caminos:
   activados por una creencia vigente. Hoy incluye frenar pruebas enviadas por pipe a comandos
   como `tail` o `tee` sin `pipefail`, porque podrían ocultar el código de salida de una falla.
 
-El uso posterior también deja evidencia: si una creencia sirvió, no aplicó o ya era conocida.
-Ese retorno permite revisar el aprendizaje. El bot externo expone sólo
-lecturas de nivel 3, con clave y selección de proyectos; usa un servidor separado del que controla
-sesiones. El diseño y sus límites están en Producto,
-Aprendizaje y el contrato de memoria.
+### Aprendizaje para agentes
+
+**Al recibir el encargo**, revisá las entradas de memoria junto con los criterios de aceptación.
+Con Dory configurado, Factory busca antecedentes relacionados con la tarea e incluye hasta cinco
+entradas con sus identificadores. Si el servicio falla, avisa cuando usa una copia guardada o
+recurre a las creencias vigentes del proyecto.
+
+**Durante el trabajo**, comprobá si el antecedente se aplica. Por ejemplo, si una prueba falla pero
+el último comando de una tubería devuelve éxito, verificá el código de salida de la prueba antes
+de informar el resultado.
+
+**Al entregar el informe**, escribí una línea por aprendizaje. Estos ejemplos usan identificadores
+ficticios. Reemplazalos por los que recibiste en el encargo y elegí el resultado que corresponda.
+
+```text
+APRENDIZAJES: ent_ejemplo1 sirvió
+APRENDIZAJES: ent_ejemplo2 no aplicó
+APRENDIZAJES: ent_ejemplo3 ya sabía
+APRENDIZAJES: nuevo: En Bash, activar pipefail permitió detectar que la prueba fallaba aunque tee terminara bien.
+```
+
+Si no usaste antecedentes ni encontraste algo nuevo, omití esas líneas. Nunca incluyas secretos.
+
+**Para la próxima ola**, Lienzo registra qué entradas resultaron útiles. Con Dory configurado,
+guarda los hallazgos nuevos en la memoria del proyecto. Al aceptar la ola, Factory puede proponer
+una página que reúna esos hallazgos y cite sus fuentes. La propuesta queda pendiente de revisión.
 
 <br clear="all">
 
 ![Memoria → Aprendizaje: creencias propuestas, vigentes y refutadas, con acciones de veredicto; datos inventados de una huerta](assets/aprendizaje.png)
-
-![Briefing de un proyecto de ejemplo: decisiones vigentes, preguntas abiertas e informes con su respaldo](assets/memoria-proyecto.png)
 
 [Arquitectura, diseño y recorridos de los pedidos](https://arquitectura-lienzo.ariel-e-levy.chatgpt.site/)
 
