@@ -253,9 +253,10 @@ Aprendizaje y el contrato de memoria.
 La app Android, en desarrollo, se empareja por QR y se conecta por Tailscale. Abre en la Bandeja y tiene
 además Supervisora, Factory, Tablero y Kanban. Se actualiza desde la PC emparejada, con la confirmación de Android.
 
-Así se ve el tablero web en modo claro a ancho de celular, con datos de ejemplo.
+En la app Android, **KPIs de Lienzo** muestra los últimos siete días cerrados. Cada indicador combina el valor, la meta y la evolución diaria. Al lado se ve el tablero web a ancho de celular, con datos de ejemplo.
 
 <p align="center">
+  <img src="assets/app-kpis.png" width="293" alt="App Android en modo claro con los KPIs de productividad, costo, tokens y tiempo de reparación de los últimos siete días">
   <img src="assets/celular.png" width="300" alt="El tablero web a ancho de teléfono: tira de PCs, pestañas Trabajo, Te necesita y Muerta, y las tarjetas en una columna">
 </p>
 
