@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html lang="es"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
 <title>Lienzo | Un tablero para coordinar agentes de IA</title><meta name="description" content="Cómo Lienzo reúne agentes de IA en un tablero y coordina sesiones entre PCs. Explorá el diagrama interactivo y las decisiones de arquitectura."><meta property="og:title" content="Lienzo: un tablero para coordinar agentes de IA"><meta property="og:description" content="Sesiones, mensajes y permisos entre PCs. Recorré su arquitectura en un diagrama interactivo."><meta property="og:type" content="website"><meta name="twitter:card" content="summary">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
@@ -137,11 +137,11 @@ a { color: var(--accent); }
   .ruta { grid-template-columns: 52px minmax(0, 1fr); }
   .ruta > span:last-child { grid-column: 2; color: var(--dim); }
 }
-</style>
+</style></head><body>
 
 <div class="wrap">
   <header>
-    <span class="eyebrow">github.com/arielelevy/lienzo-doc · octubre 2026</span>
+    <span class="eyebrow">github.com/arielelevy/lienzo-doc · diciembre 2026</span>
     <h1>Un tablero para coordinar tus agentes de IA</h1>
     <p>Cuando trabajás con varios agentes, seguir cada terminal y pasar contexto entre sesiones lleva tiempo. Lienzo reúne las sesiones en un tablero: podés ver su estado, mandar mensajes y responder permisos, incluso entre distintas PCs. Cada agente sigue corriendo en su propia terminal. Abajo podés recorrer su arquitectura.</p>
     <div class="chips">
@@ -149,7 +149,7 @@ a { color: var(--accent); }
       <span class="chip"><b>:7322</b> peers, IP de LAN, HMAC</span>
       <span class="chip"><b>:7323</b> beacon UDP</span>
       <span class="chip"><b>~/.lienzo</b> todo el estado</span>
-      <span class="chip"><b>4</b> PCs como máximo</span>
+      <span class="chip"><b>Factory</b> objetivos y olas</span>
     </div>
   </header>
 
@@ -173,9 +173,9 @@ a { color: var(--accent); }
 
         <!-- marcos de las dos PCs -->
         <rect class="marco" x="20" y="20" width="640" height="525" rx="10"/>
-        <text class="pc" x="38" y="46">ariel</text>
+        <text class="pc" x="38" y="46">PC local</text>
         <rect class="marco" x="760" y="20" width="320" height="525" rx="10"/>
-        <text class="pc" x="778" y="46">ariel 2</text>
+        <text class="pc" x="778" y="46">PC remota</text>
 
         <!-- PC A -->
         <rect class="caja" x="250" y="62" width="180" height="46" rx="6"/>
@@ -185,7 +185,7 @@ a { color: var(--accent); }
         <rect class="caja srv" x="200" y="170" width="280" height="80" rx="6"/>
         <text class="nombre" x="340" y="196" text-anchor="middle">server.py</text>
         <text class="sub t-mono" x="340" y="214" text-anchor="middle">127.0.0.1:7321</text>
-        <text class="sub" x="340" y="232" text-anchor="middle">sesiones · reglas · espejo · xfer</text>
+        <text class="sub" x="340" y="232" text-anchor="middle">sesiones · reglas · Factory</text>
 
         <rect class="caja" x="40" y="182" width="140" height="56" rx="6"/>
         <text class="nombre" x="110" y="205" text-anchor="middle">send · screen</text>
@@ -318,7 +318,7 @@ a { color: var(--accent); }
   <section>
     <span class="eyebrow">Regla de fondo</span>
     <h2>Cada canal hace una sola cosa</h2>
-    <p>Lienzo nunca adivina el estado mirando la pantalla: lo dicen los hooks. Nunca guarda la conversación: la leen de lo que el agente ya escribió. Cada cosa tiene su canal, y cada canal tiene su manera de fallar.</p>
+    <p>Los agentes informan eventos y dejan transcripciones. Lienzo combina esas señales con datos del proceso y, según el agente, de la consola. La memoria del proyecto puede conservar pedidos y respuestas finales.</p>
     <div class="canales">
       <div class="canal"><b>Descubrir</b><span>Cada 30 s el server recorre los procesos, lee el directorio de trabajo de cada agente por PEB y ubica su transcripción. Así aparecen hasta los que se abrieron antes de instalar nada.</span></div>
       <div class="canal"><b>Estado</b><span>Hooks de los agentes (<code>SessionStart</code>, <code>UserPromptSubmit</code>, <code>Stop</code>, <code>PermissionRequest</code>) escriben un archivo por evento en <code>~/.lienzo/events</code>; el server los consume y los borra.</span></div>
@@ -327,6 +327,18 @@ a { color: var(--accent); }
       <div class="canal"><b>Permisos</b><span>El hook <code>PermissionRequest</code> es sincrónico: deja el pedido en <code>pending/</code> y espera hasta 60 s la decisión en <code>answers/</code>. Si nadie contesta, el prompt aparece en la terminal como siempre.</span></div>
       <div class="canal"><b>Avisar al tablero</b><span>SSE en <code>/events</code>: cada cambio de sesión, permiso, flecha o regla, más un latido con el sello del build.</span></div>
     </div>
+  </section>
+  <section id="factory" aria-labelledby="factory-titulo">
+    <span class="eyebrow">Factory · coordinación</span>
+    <h2 id="factory-titulo">Del objetivo a la entrega</h2>
+    <p>Un objetivo reúne el plan y los criterios de aceptación. Cada ola agrupa encargos que pueden avanzar en paralelo. El tablero y el celular consultan el mismo objetivo.</p>
+    <div class="canales">
+      <div class="canal"><b>Preparar</b><span>La coordinadora distribuye los archivos y define cómo comprobar cada encargo. Si dos cambios dependen entre sí, el orden de las olas importa.</span></div>
+      <div class="canal"><b>Ejecutar</b><span>Cada frente trabaja en su sesión. Su informe identifica los archivos que cambió y las pruebas que se pueden repetir.</span></div>
+      <div class="canal"><b>Verificar</b><span>Factory ejecuta las pruebas declaradas y vincula la evidencia al intento. Si el frente corrige su entrega, necesita evidencia vigente.</span></div>
+      <div class="canal"><b>Cerrar</b><span>Aceptar una ola permite avanzar a la siguiente. El control final y el cierre documental corresponden al objetivo completo.</span></div>
+    </div>
+    <p class="nota">La web usa <code>/api/goals</code>. El teléfono validado accede por <code>/movil/v1/goals</code>. Ambos canales comparten la lógica de gestión de objetivos.</p>
   </section>
 
   <section>
@@ -421,12 +433,12 @@ a { color: var(--accent); }
     <p class="nota">Imagen y entrada comparten TCP: la congestión puede sumar demora. No se publicó una medición de latencia de extremo a extremo; WebRTC/UDP no está implementado. No se afirma equivalencia de rendimiento con RDP.</p>
     <h3 style="margin-top:24px">El otro modo: vista por pestañas</h3>
     <p>Usa Chrome DevTools Protocol mediante el worker de depuración, con pestañas y navegación propias de Lienzo. Para compartir un perfil habitual se habilita chrome://inspect/#remote-debugging y se autoriza la conexión en Chrome. La ventana completa usa captura y entrada Win32, y no necesita ese modo de depuración. En una pantalla táctil, el modo ventana interpreta un toque como clic y un arrastre como scroll.</p>
-    <p class="nota">Fuentes: README, canal persistente, captura e entrada Windows. Estado revisado contra el código el 2026-10-08.</p>
+    <p class="nota">Fuentes: README, canal persistente, captura y entrada Windows. Estado revisado contra el código el 2026-10-08.</p>
   </section>
 
   <section id="memoria" aria-labelledby="memoria-titulo">
-    <span class="eyebrow">Memoria del proyecto · actualizado el 10 de octubre de 2026</span>
-    <h2 id="memoria-titulo">Lo que pasa por el lienzo queda en la memoria del proyecto</h2>
+    <span class="eyebrow">Memoria del proyecto</span>
+    <h2 id="memoria-titulo">Qué se guarda y cómo se consulta</h2>
     <p>Una base SQLite por instancia del lienzo, <code>~/.lienzo/conocimiento.sqlite</code>, privada y fuera de los repos; el proyecto es una dimensión de cada tabla y los cuerpos de encargos e informes quedan como archivos por proyecto. No hay que registrar nada: el proyecto es la carpeta. La primera vez que el lienzo ve una sesión en una carpeta crea su proyecto (la raíz del repo; un worktree es el del repo principal) y la sesión. El remote sólo sirve para unir la misma carpeta en dos PCs.</p>
     <div class="dos">
       <ol class="cadena">
@@ -442,13 +454,6 @@ a { color: var(--accent); }
         <p class="nota local">Entre PCs la memoria se replica por el listener firmado, cada 120 s. Cada PC trae de las demás los cambios que nacieron allá, con cursores que avanzan en la misma transacción que el lote: un corte a mitad no aplica nada. Un reloj híbrido ordena las ediciones aunque los relojes difieran; los choques y duplicados quedan para la coordinadora, sin fusionar.</p>
       </div>
     </div>
-    <div class="medido">
-      <div class="dato"><div class="n">2 MB</div><span>crece la base el día más cargado de la última semana (1525 capturas, 990 KB de texto)</span></div>
-      <div class="dato"><div class="n">17 ms</div><span>una consulta sobre la base real del proyecto lienzo (26 ms sumando la prosa)</span></div>
-      <div class="dato"><div class="n">5 de 5</div><span>mutantes destructivos de la memoria detectados por las pruebas; el de control sobrevive, como debe</span></div>
-      <div class="dato"><div class="n pend">sin medir</div><span>la réplica entre las dos PCs reales: probada con dos bases simuladas</span></div>
-    </div>
-    <p class="nota">Fuentes: diseño v5 y sus anexos, captura, base y grafo, réplica. Estado revisado contra el código el 2026-10-10.</p>
   </section>
 
   <section>
@@ -468,6 +473,13 @@ a { color: var(--accent); }
     <h2>Los módulos, por capa</h2>
     <div class="modulos">
       <div class="capa">
+        <h3>Factory</h3>
+        <div class="modulo"><code>goals_api.py</code><span>rutas de objetivos y avance</span></div>
+        <div class="modulo"><code>movil_factory.py</code><span>controles del teléfono validado</span></div>
+        <div class="modulo"><code>factory/verificacion/</code><span>pruebas y evidencia por intento</span></div>
+        <div class="modulo"><code>factory/cierre/</code><span>aceptación y cierre</span></div>
+      </div>
+      <div class="capa">
         <h3>Ver</h3>
         <div class="modulo"><code>procs.py · procinfo.py</code><span>barrido de procesos, liveness, cwd por PEB</span></div>
         <div class="modulo"><code>backend.py · tmux.py</code><span>fuentes Windows y tmux, y por cuál va cada tarjeta</span></div>
@@ -482,6 +494,7 @@ a { color: var(--accent); }
         <div class="modulo"><code>sessions.py</code><span>máquina de estados de cada tarjeta, envío, barrido</span></div>
         <div class="modulo"><code>rules.py · rules_api.py</code><span>«cuando termine», programadas, Continuar automático</span></div>
         <div class="modulo"><code>send.py</code><span>teclas en la consola por PID</span></div>
+        <div class="modulo"><code>codex_queue.py</code><span>envío a un hilo identificado de Codex</span></div>
         <div class="modulo"><code>launch.py · restore.py</code><span>lanzar y relanzar sesiones</span></div>
         <div class="modulo"><code>autoaprobar.py</code><span>auto-aprobar, un proveedor por forma de pedir permiso</span></div>
       </div>
@@ -506,7 +519,7 @@ a { color: var(--accent); }
   </section>
 
   <section>
-    <span class="eyebrow">Archivos, y una base por proyecto</span>
+    <span class="eyebrow">Archivos por proyecto y una base compartida por instancia</span>
     <h2>Todo el estado es una carpeta</h2>
 <pre class="disco">~/.lienzo/
   events/ pending/ answers/   <span class="c"># hooks y permisos en curso</span>
@@ -533,17 +546,17 @@ a { color: var(--accent); }
 const FLUJOS = {
   todo: {
     t: "Todo",
-    r: "Teal es lo que pasa dentro de una PC; naranja, lo que cruza la red. Elegí un recorrido para seguirlo.",
+    r: "El verde marca las acciones locales. El naranja indica tráfico entre PCs. Elegí un recorrido para seguirlo.",
     p: [
       "Los agentes corren en sus propias terminales; Lienzo no los hospeda.",
-      "El server se entera por hooks y transcripciones, y contesta tecleando en la consola.",
+      "El server se entera por hooks y transcripciones, y envía mensajes por consola o por la cola de Codex.",
       "El tablero sólo habla con su server local, por HTTP y SSE.",
       "Entre PCs habla el listener de peers, con cada pedido firmado.",
     ],
   },
   estado: {
     t: "Cómo se entera",
-    r: "Nunca se raspa la pantalla para saber el estado: lo dicen los hooks, y el contenido sale de lo que el agente ya escribe.",
+    r: "Las señales disponibles dependen del agente. Este recorrido muestra el caso con hooks y transcripción.",
     p: [
       "El agente dispara un hook (SessionStart, UserPromptSubmit, Stop…) que escribe un archivo en ~/.lienzo/events.",
       "El server lo consume, lo borra y actualiza la máquina de estados de la tarjeta.",
@@ -553,11 +566,11 @@ const FLUJOS = {
   },
   mensaje: {
     t: "Mandar un mensaje",
-    r: "Se escribe en la consola del proceso, sin robar el foco y aunque la pestaña esté oculta.",
+    r: "El canal depende del agente. Para un hilo verificado de Codex, Lienzo puede usar codex queue.",
     p: [
       "El tablero hace POST /sessions/<sid>/send.",
-      "El server mira que la tarjeta reciba (no stopped, con consola) y elige cómo: más de 500 caracteres viajan como .md adjunto.",
-      "send.py se engancha a la consola del PID (AttachConsole) y teclea con WriteConsoleInputW. Fuera de Windows, tmux send-keys.",
+      "El servidor comprueba el destino y elige el canal. Los textos largos pueden viajar como adjuntos.",
+      "En el recorrido por consola, send.py se engancha a la consola del PID (AttachConsole) y teclea con WriteConsoleInputW. Fuera de Windows, tmux send-keys.",
     ],
   },
   permiso: {
@@ -613,4 +626,4 @@ else { try { inicial = localStorage.getItem("lienzo-arq-flujo") || "todo"; } cat
 elegir(FLUJOS[inicial] ? inicial : "todo");
 </script>
 
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6fa6e119f303f06',t:'MTc5ODIyODgwNQ=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6fa6e119f303f06',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body></html>
+</body></html>
