@@ -39,7 +39,7 @@ que sirven para la siguiente.
 
 ## Cómo se ve
 
-![Tablero con sesiones inventadas, dos PCs, conexiones, una pregunta y un permiso pendiente](assets/tablero.png)
+![Tablero en modo claro con sesiones inventadas, dos PCs, conexiones, una pregunta y un permiso pendiente](assets/tablero.png)
 
 Captura con datos inventados.
 
@@ -253,7 +253,7 @@ Aprendizaje y el contrato de memoria.
 La app Android, en desarrollo, se empareja por QR y se conecta por Tailscale. Abre en la Bandeja y tiene
 además Supervisora, Factory, Tablero y Kanban. Se actualiza desde la PC emparejada, con la confirmación de Android.
 
-El tablero web también se abre desde el celular (captura con datos inventados):
+Así se ve el tablero web en modo claro a ancho de celular, con datos de ejemplo.
 
 <p align="center">
   <img src="assets/celular.png" width="300" alt="El tablero web a ancho de teléfono: tira de PCs, pestañas Trabajo, Te necesita y Muerta, y las tarjetas en una columna">
